@@ -8,6 +8,7 @@ below. Their original copyright and license terms remain in effect.
 - Components: workflow ideas adapted in `skills/reframe` and `skills/brainstorming`
 - Source: <https://github.com/cursor/plugins/tree/005d8f6e8ec057b738adcd08a08b30db0478402d/pstack>
 - Upstream license: [MIT](https://github.com/cursor/plugins/blob/005d8f6e8ec057b738adcd08a08b30db0478402d/pstack/LICENSE)
+- Additional workflow ideas adapted in `skills/agent-health`, `skills/requesting-code-review`, `skills/systematic-debugging`, and `skills/test-scenarios` are from [pstack 0.15.51](https://github.com/cursor/plugins/tree/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack), also under [MIT](https://github.com/cursor/plugins/blob/aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb/pstack/LICENSE).
 
 ## GitHub gh-stack
 
