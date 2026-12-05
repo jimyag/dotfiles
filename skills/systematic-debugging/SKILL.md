@@ -52,9 +52,6 @@ description: 在缺陷、测试或构建失败、异常行为和反复修错时�
 
 只在命中对应问题时读取：
 
-- [root-cause-tracing.md](root-cause-tracing.md)：错误出现在深层调用链，需要追踪原始输入或触发点。
-- [condition-based-waiting.md](condition-based-waiting.md)：异步或测试依赖时序，需要用条件轮询替代固定 `sleep`。
-- [defense-in-depth.md](defense-in-depth.md)：根因修复后仍需要在多个边界阻止无效状态传播。
 - [references/advanced-modes.md](references/advanced-modes.md)：回归对照、二分定位、同型缺陷搜索、回归测试红绿验证、运行时证据和配置诊断。
 - [已有采集文件](references/advanced-modes.md#已有采集文件)：用户提供了 CPU profile、堆快照或线程转储，需要从原始采集结果定位问题。
 - [references/failure-patterns.md](references/failure-patterns.md)：问题重复出现、首次修复未生效，或症状更像运行时状态、入口、环境差异而不是语法错误。

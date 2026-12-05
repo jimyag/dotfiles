@@ -26,7 +26,6 @@ compatibility: 需要 Python 3.10+ 和 uv。回复、时间线、渲染页面和
 
 - 实际命令示例和正确脚本名见 [使用说明](references/usage.md)。
 - Camofox 安装和健康检查见 [Camofox 配置](references/camofox-setup.md)。
-- 输出结构和已知限制见 [输出与行为](references/output-and-behavior.md)。
 
 ## 操作规则
 

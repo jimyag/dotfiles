@@ -96,8 +96,7 @@ SOFTWARE.
 
 ## Matt Pocock Skills
 
-- Components (adapted): `skills/agent-health/references/writing-for-agents.md`
-  and parts of `systematic-debugging`, `requesting-code-review`,
+- Components (adapted): parts of `systematic-debugging`, `requesting-code-review`,
   `test-scenarios`, `writing-plans`, `brainstorming`, `pull-request`,
   `agent-health` and `technical-writing`
 - Source: <https://github.com/mattpocock/skills>, including skills that only
@@ -144,7 +143,7 @@ Copyright Anthropic, PBC
 ## ponytail
 
 - Components: adapted portions of `simplify` (review, audit and debt-ledger
-  modes, `references/platform-native.md`) and the implementation rules in the
+  modes) and the implementation rules in the
   private global `AGENTS.md`
 - Source: <https://github.com/DietrichGebert/ponytail>
 - License: MIT

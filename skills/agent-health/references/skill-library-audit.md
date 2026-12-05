@@ -10,8 +10,6 @@
 2. 客户端专用字段和工具假设即使在本地可用，也属于可移植性例外。
 3. 结构有效不代表触发合理、脚本安全或输出更好。
 
-完整审计时阅读 [官方检查清单](official-agent-skills-checklist.md)。技能使用非标准元数据、同级 `_shared` 文件、插件、连接器或客户端专用工具时，阅读 [客户端扩展策略](client-extension-policy.md)。主文件较大时使用 [渐进披露指南](progressive-disclosure.md)。改写技能或 `AGENTS.md`、或检查措辞是否真的改变代理行为时，阅读 [给代理写文档](writing-for-agents.md)。
-
 ## 审计流程
 
 1. 确定范围和权威来源。
@@ -77,11 +75,3 @@ uvx --from skills-ref agentskills validate /path/to/skill
 6. 验证证据，以及明确尚未验证的行为。
 
 在具备等效控制前，保留已经验证的安全行为。若连接器、CLI/API 回退或完整的人工交接能保持可移植性，就不要让公开技能依赖单一客户端插件。
-
-## 补充资料
-
-- [官方检查清单](official-agent-skills-checklist.md)
-- [客户端扩展策略](client-extension-policy.md)
-- [元数据模式](frontmatter-patterns.md)
-- [渐进披露](progressive-disclosure.md)
-- [给代理写文档](writing-for-agents.md)
