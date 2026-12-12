@@ -53,6 +53,14 @@
   },
   {
     "query": "Audit my MCP servers, hooks, AGENTS.md, and Claude settings for security drift.",
+    "should_trigger": true
+  },
+  {
+    "query": "复盘最近几次我和 Agent 的协作，哪些已决定的事还在反复问我？",
+    "should_trigger": true
+  },
+  {
+    "query": "把最近几次任务的完成情况整理成周报，保留原始标题。",
     "should_trigger": false
   },
   {
