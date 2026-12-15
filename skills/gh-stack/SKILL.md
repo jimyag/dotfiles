@@ -33,26 +33,20 @@ gh extension list | rg 'github/gh-stack'
 gh extension install github/gh-stack
 ```
 
-存在多个远端时，配置目标默认远端，或在支持的命令中传入 `--remote`：
-
-```bash
-git config remote.pushDefault origin
-```
+存在多个远端时先核实目标，优先用命令支持的 `--remote`。更改仓库默认推送目标需要单独授权。
 
 ## 非交互规则
 
 - 调用 `init`、`add` 和基于分支的 `checkout` 时始终传入分支名；省略参数可能触发交互提示。
-- 始终使用 `gh stack submit --auto`；只有已准备好评审的 PR 才添加 `--open`。
-- 始终使用 `gh stack view --json`；默认查看模式是交互式的。
-- 使用常规 `git add` 和 `git commit`，明确控制每一层的改动。
-- 修改较低层前先切换过去并在该层提交，然后运行 `gh stack rebase --upstack`。
-- 分支由多个栈共享时，需要先检出一个无歧义的分支。
-- 执行 `checkout <pr-number>` 前，必要时用 `gh stack unstack --local` 移除冲突的本地跟踪信息。
-- 使用 `gh stack merge --yes` 合并；不要用 `gh pr merge` 替代堆叠 PR 的合并操作。
+- 核实每条命令实际影响的仓库、分支和 PR，分别核对各项写入授权。单个 PR 的授权不覆盖依赖层或整栈。跟踪中的栈用 `gh stack view --json` 核实，外部目标按输入和 GitHub 元数据确认。
+- 修改下层前核实目标分支、未提交工作和依赖。变基会改写依赖层历史，清除跟踪信息前也要确认范围。
+- 按安装版本核对复合命令。全局或项目禁止强推时，不执行使用 `--force-with-lease` 的 `push`、`submit` 或 `sync`。无法确定推送方式或范围时暂停相关写入。
+- `sync` 会变基、推送整栈并更新远端栈，`--prune` 涉及删除。`submit --auto` 会推送、创建草稿 PR、修改已有 PR 的基准并更新远端栈，`--open` 会改变评审状态。`link` 不依赖本地跟踪，传入分支时会自动推送并创建缺失的 PR。
+- 非交互合并和 `merge --yes` 都可能直接合并整栈。指定 PR 也包含其下层，数字可能优先解析为栈号。仅当已核实实际集合与授权一致时执行，不确定时停止合并。
 
 ## 常用流程
 
-创建并提交一个栈：
+以下示例只在满足上述授权和项目限制时使用。创建并提交一个栈：
 
 ```bash
 gh stack init data-models
@@ -75,12 +69,6 @@ gh stack push
 gh stack view --json
 ```
 
-日常同步：
-
-```bash
-gh stack sync
-gh stack view --json
-```
 
 执行相关操作前，阅读 [完整命令参考](references/complete-reference.md)，确认准确参数、栈链接、结构调整、冲突恢复、合并队列、退出码和各命令的具体行为。
 
@@ -94,4 +82,4 @@ gh stack view --json
 
 ## 验证
 
-每次执行会修改状态的流程后，运行 `gh stack view --json`，验证分支顺序、基准分支、PR 状态和变基状态。报告实际命令及输出覆盖的范围，不要仅凭推送成功就宣称整个栈状态正常。
+写入后核对受影响分支、基准、PR 和远端栈状态。本地跟踪使用 `gh stack view --json`，外部目标直接回读 GitHub。报告实际验证范围。
