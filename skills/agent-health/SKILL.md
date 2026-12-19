@@ -60,7 +60,7 @@ compatibility: 技能库审计脚本需要 Python 3.10+ 和 uv；官方参考校
 
 ## 指令加载
 
-- 按客户端当前版本的文档确认它实际读取哪些指令文件，不凭记忆判断：例如 Claude Code 以 `CLAUDE.md` 为主，是否同时读取 `AGENTS.md` 取决于版本和设置，常见做法是在 `CLAUDE.md` 中用 `@AGENTS.md` 引入；Codex、Cursor 读取 `AGENTS.md`。根目录与嵌套目录的指令文件是否都生效，也按该客户端的规则核对。
+- 按客户端当前版本的文档确认它实际读取哪些指令文件，不凭记忆判断：Codex、Cursor 读取 `AGENTS.md`；Claude Code 读取 `CLAUDE.md`，项目没有 `CLAUDE.md` 时也读取 `AGENTS.md`，已核实的版本和嵌套加载行为见 [上下文与技能精简](references/context-slimming.md)。根目录与嵌套目录的指令文件是否都生效，也按该客户端的规则核对。
 - `AGENTS.md` 和客户端专属文件都写了大量规则且互不引用时，报告为漂移风险，建议保留一个权威来源。
 - 重要规则只存在于被忽略或私有的本地覆盖文件里，而受跟踪的文档没有时，报告给用户。
 - `settings.local.json` 会覆盖受跟踪的设置，检查时一并读取。

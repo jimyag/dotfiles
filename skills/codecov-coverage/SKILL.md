@@ -2,14 +2,16 @@
 name: codecov-coverage
 description: 在需要查询 Codecov 仓库、PR、提交、patch 或文件覆盖率，比较覆盖率变化，或诊断 codecov/project、codecov/patch 等覆盖率检查失败时使用。
 allowed-tools: >-
-  Bash(command -v:*) Bash(npm install -g mcporter:*) Bash(mcporter:*)
-  Bash(npx -y mcporter:*) Bash(bash scripts/codecov-*:*)
+  Bash(command -v:*) Bash(npm install -g mcporter@0.18.0) Bash(mcporter:*)
+  Bash(npx -y mcporter@0.18.0:*) Bash(bash scripts/codecov-*:*)
   Bash(git remote get-url:*) Bash(git rev-parse:*) Bash(jq:*)
 ---
 
 # Codecov 覆盖率
 
-通过 `npx -y mcporter` 调用 `@egulatee/mcp-codecov`，查询 Codecov 覆盖率数据。默认只读，不修改 Codecov 或仓库数据。
+通过 `npx -y mcporter@0.18.0` 调用 `@egulatee/mcp-codecov@2.4.0`，查询 Codecov 覆盖率数据。默认只读，不修改 Codecov 或仓库数据。
+
+两个第三方包带着 `CODECOV_TOKEN` 运行，因此固定版本，不拉取最新版。升级时同时修改本文件和 `scripts/_common.sh` 中的版本，并复跑下文的冒烟检查。
 
 ## 何时使用
 
@@ -32,7 +34,7 @@ allowed-tools: >-
 若本机缺少 `mcporter`，先安装：
 
 ```bash
-npm install -g mcporter
+npm install -g mcporter@0.18.0
 ```
 
 如果缺少 `jq`，提示用户安装 `jq` 后再继续。普通覆盖率查询缺少令牌时立即停止并提示用户配置，不要猜测或降级到网页抓取。诊断 GitHub 上的 Codecov 检查时，可以先用 `gh pr checks` 或 `gh api` 读取检查摘要；只有摘要足以支持结论时才能继续，否则仍需 Codecov API 访问令牌。
@@ -70,8 +72,8 @@ bash scripts/codecov-file.sh <FILE_PATH> [--owner OWNER] [--repo REPO] [--ref RE
 需要更细粒度控制时，直接调用 MCP 工具：
 
 ```bash
-npx -y mcporter call \
-  --stdio "npx -y @egulatee/mcp-codecov" \
+npx -y mcporter@0.18.0 call \
+  --stdio "npx -y @egulatee/mcp-codecov@2.4.0" \
   --env CODECOV_TOKEN="$CODECOV_TOKEN" \
   --name codecov \
   get_repo_coverage \

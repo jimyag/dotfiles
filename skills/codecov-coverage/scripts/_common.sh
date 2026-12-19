@@ -65,8 +65,9 @@ call_codecov() {
     local tool="$1"
     shift
 
-    npx -y mcporter call \
-        --stdio "npx -y @egulatee/mcp-codecov" \
+    # 第三方包固定版本，升级时同步更新 SKILL.md。
+    npx -y mcporter@0.18.0 call \
+        --stdio "npx -y @egulatee/mcp-codecov@2.4.0" \
         --env CODECOV_TOKEN="$CODECOV_TOKEN" \
         --name codecov \
         "$tool" \

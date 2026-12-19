@@ -47,6 +47,8 @@ python3 "$HOME/.agents/skills/shared-memory/scripts/memory.py" track \
 
 ### 读取原生数据库与核对覆盖
 
+上文发现范围和本节中的 Codex 记忆目录、数据库和表结构按 Codex `rust-v0.163.0` 核实（2026-10-18）。Codex 升级后先用 `pending` 和 `read-source` 复测，再沿用这些结论。
+
 Codex 数据库可能已有 `stage1_outputs` 记录，而 `MEMORY.md` 和 Markdown 导出尚未更新；首次整理必须检查数据库，不能只检查主索引。`track`、`pending`、`read-source` 通过 SQLite 只读连接读取已提交的 WAL 内容，不修改原生记录。快照只比较 thread ID、raw memory 和 rollout summary，访问计数、VACUUM 不产生记忆变化。
 
 ```bash
