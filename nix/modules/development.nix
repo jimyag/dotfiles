@@ -1,0 +1,115 @@
+{ pkgs, ... }: {
+  environment.systemPackages = with pkgs; [
+    codex
+    claude-code
+    uv
+    kubectl
+    (import ../packages/helm.nix { inherit pkgs; })
+    kind
+    kubebuilder
+    kubernetes-controller-tools
+    (import ../packages/virtctl.nix { inherit pkgs; })
+    (import ../packages/go.nix { inherit pkgs; })
+    gcc
+    gopls
+    delve
+    gofumpt
+    gotools
+    go-tools
+    golangci-lint
+    goreleaser
+    gomodifytags
+    gotests
+    impl
+    mockgen
+    ginkgo
+    go-task
+    protobuf
+    protoc-gen-go
+    protoc-gen-go-grpc
+    protoc-gen-go-vtproto
+    gh
+    git-lfs
+    git-filter-repo
+    pre-commit
+    ripgrep
+    fd
+    jq
+    yq-go
+    bat
+    eza
+    tree
+    zoxide
+    zellij
+    yazi
+    btop
+    fastfetch
+    tldr
+    _7zz
+    gnumake
+    cmake
+    ninja
+    shellcheck
+    shfmt
+    nodejs_26
+    pnpm
+    bun
+    # The 26.05 Docutils parser fails on the Python 3.12 manual.
+    (builtins.removeAttrs python312 [ "doc" ])
+    act
+    actionlint
+    dive
+    trivy
+    chart-testing
+    rclone
+    restic
+    cloudflared
+    wget
+    mtr
+    iperf3
+    socat
+    websocat
+    clang
+    clang-tools
+    pkg-config
+    rustc
+    cargo
+    rustfmt
+    clippy
+    rust-analyzer
+    cargo-audit
+    typescript
+    typescript-language-server
+    (import ../packages/ts-node { inherit pkgs; })
+    deno
+    zulu27
+    hugo
+    dotnet-sdk_10
+    pandoc
+    graphviz
+    tokei
+    glab
+    difftastic
+    autocorrect
+    openssl
+    gnupg
+    dnsutils
+    httpie
+    croc
+    nexttrace
+    pv
+    smartmontools
+    etcd
+    qemu
+    (runCommand "telnet" { } "mkdir -p $out/bin; ln -s ${inetutils}/bin/telnet $out/bin/telnet")
+    (runCommand "frpc" { } "mkdir -p $out/bin; ln -s ${frp}/bin/frpc $out/bin/frpc")
+    mihomo
+    prometheus-node-exporter
+    zerotierone
+    duckdb
+    ffmpeg
+    android-tools
+    scrcpy
+    openscad
+  ];
+}

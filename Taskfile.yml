@@ -1,0 +1,9 @@
+version: '3'
+
+tasks:
+  check:
+    cmds:
+      - for file in install.sh scripts/*.sh skills/codecov-coverage/scripts/*.sh; do bash -n "$file" || exit 1; done
+      - bash scripts/test-starship.sh
+      - bash scripts/test-terminal-tools.sh
+      - bash scripts/test-gwl.sh

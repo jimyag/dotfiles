@@ -1,0 +1,34 @@
+{{ if eq .chezmoi.os "darwin" -}}
+{
+  "option_as_alt": "auto",
+  "zoom": 1,
+  "sounds": {
+    "enabled": false
+  },
+  "font_size": 14,
+  "font_ligatures": false,
+  "terminal_rtl": false,
+  "terminal_line_height": 1,
+  "terminal_cell_width": 1,
+  "terminal_scroll_speed": 1,
+  "telemetry": false,
+  "minimum_contrast": 1,
+  "ui_font": "JetBrains Mono"
+}
+{{ else -}}
+{
+  "zoom": 1,
+  "sounds": {
+    "enabled": false
+  },
+  "font_ligatures": false,
+  "terminal_rtl": false,
+  "terminal_line_height": 1,
+  "terminal_cell_width": 1,
+  "terminal_scroll_speed": 1,
+  "minimum_contrast": 1,
+  "font_size": 14,
+  "telemetry": false,
+  "ui_font": "JetBrains Mono"
+}
+{{ end -}}

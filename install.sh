@@ -14,10 +14,58 @@ Help:
   curl -fsSL https://dotfiles.jimyag.com | bash -s -- --help
 
 Options:
+  --private --host NAME [--profile workstation]   Restore a NixOS workstation.
   --cnb         Download jd and its release binaries (including chezmoi) from CNB.
   SET_HOSTNAME   Linux hostname.
 EOF
 }
+
+if [[ $(uname -s) == Linux && -r /etc/os-release ]] && grep -Eq '^ID="?nixos"?$' /etc/os-release; then
+  case "${1:-}" in
+    --help|-h|help) print_usage; exit 0 ;;
+    --private) shift ;;
+    *) print_usage >&2; exit 2 ;;
+  esac
+  [[ $EUID != 0 ]] || { echo "Run as your normal user." >&2; exit 1; }
+  host=$(hostname)
+  profile=workstation
+  while (($#)); do
+    case "$1" in
+      --host) host=${2:?missing host} ;;
+      --profile) profile=${2:?missing profile} ;;
+      *) print_usage >&2; exit 2 ;;
+    esac
+    shift 2
+  done
+  [[ $host =~ ^[a-z0-9][a-z0-9-]{0,62}$ && $profile == workstation ]] || exit 2
+  # A pipe may contain the rest of this installer. Read interactive prompts from the terminal.
+  export host profile CHEZMOI_SOURCE
+  exec nix-shell -p git gh chezmoi go-task python3 --run 'bash -euo pipefail -s' <<'BOOT'
+  umask 077
+  repo=${CHEZMOI_SOURCE:-$HOME/.local/share/chezmoi}
+  url=https://github.com/jimyag/p-dotfiles.git
+  if [[ ! -d $repo/.git ]]; then
+    [[ ! -e $repo && ! -L $repo ]] || { echo "Source already exists: $repo" >&2; exit 1; }
+    gh auth status --hostname github.com >/dev/null 2>&1 ||
+      gh auth login --hostname github.com --git-protocol https --web </dev/tty
+    git -c 'credential.helper=!gh auth git-credential' clone --filter=blob:none --no-checkout "$url" "$repo"
+  fi
+  cd "$repo"
+  case $(git remote get-url origin) in
+    "$url"|git@github.com:jimyag/p-dotfiles.git) ;;
+    *) echo "Unexpected repository in $repo" >&2; exit 1 ;;
+  esac
+  if [[ ! -e Taskfile.yml && ! -e home && ! -e nix && ! -e .git/index ]]; then
+    git -C "$repo" config --local credential.https://github.com.helper '!gh auth git-credential'
+    git -C "$repo" show HEAD:scripts/nixos-sparse | git -C "$repo" sparse-checkout set --no-cone --stdin
+    git -C "$repo" checkout HEAD
+  fi
+  [[ -f Taskfile.yml ]] || { echo "Incomplete workstation checkout: $repo" >&2; exit 1; }
+  git diff --quiet HEAD -- public_dotfiles || { echo 'Check submodule changes first' >&2; exit 1; }
+  git -c submodule.public_dotfiles.url=https://github.com/jimyag/dotfiles.git submodule update --init --checkout public_dotfiles
+  exec task init HOST="$host" PROFILE="$profile" </dev/tty
+BOOT
+fi
 
 while [ "$#" -gt 0 ]; do
   case "$1" in

@@ -1,5 +1,9 @@
 # 环境安装
 
+## NixOS
+
+已安装的 x86_64 NixOS 使用单独入口。普通用户运行固定提交的 `bash install.sh --private --host 主机名 --profile workstation`，需要可用的 nix-shell、nixpkgs 和 sudo。通过 GitHub 设备登录访问私仓，按私仓记录检出公开子模块，交给私仓的 `task init`。不执行下方的 apt、JD、Zsh、SSH 和网络初始化脚本。设备和许可要求见私仓说明。
+
 脚本需由 root 或具备 sudo 权限的用户通过 Bash 执行。非 root 用户先运行 `sudo -v`。Linux 会安装软件、配置系统并应用 dotfiles；macOS 会应用配置、安装 Shell 插件，并通过 jd 安装 `~/.config/jd/macos-tools` 和 `~/.config/jd/npm-tools` 中的命令行工具。应用和扩展保留在 Brewfile 中。
 
 Linux 上存在 `sshd` 时，应用 SSH 安全配置要求目标用户的 `~/.ssh/authorized_keys` 非空，否则会停止。已部署的机器应先确认公钥登录可用；新用户可通过下方的 `GITHUB_USER` 导入公钥。

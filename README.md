@@ -24,6 +24,8 @@ npx skills add jimyag/dotfiles --skill systematic-debugging
 
 ## 使用文档
 
+NixOS 工作站使用 [Nix 模块](nix/README.md) 管理系统。已有基础系统的个人设备可以执行 `bash install.sh --private --host 主机名 --profile workstation`。新设备先检查脚本来源和版本，使用普通用户运行。
+
 | 文档 | 内容 |
 | --- | --- |
 | [Agent Skills](docs/agent-skills.md) | 按任务选择和安装技能 |
