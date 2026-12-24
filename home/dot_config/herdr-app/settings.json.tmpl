@@ -16,19 +16,5 @@
   "ui_font": "JetBrains Mono"
 }
 {{ else -}}
-{
-  "zoom": 1,
-  "sounds": {
-    "enabled": false
-  },
-  "font_ligatures": false,
-  "terminal_rtl": false,
-  "terminal_line_height": 1,
-  "terminal_cell_width": 1,
-  "terminal_scroll_speed": 1,
-  "minimum_contrast": 1,
-  "font_size": 14,
-  "telemetry": false,
-  "ui_font": "JetBrains Mono"
-}
+{{ include ".chezmoitemplates/herdr/settings.json" -}}
 {{ end -}}
