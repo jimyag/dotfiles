@@ -1,6 +1,24 @@
 # NixOS 工作站模块
 
-由调用方锁定 nixpkgs，当前验证目标为 NixOS 26.05 x86_64-linux。base 提供 Bash 工具、Nix 和 Chezmoi，desktop 提供 GNOME、字体和桌面应用（含 VS Code 和企业微信），development 提供开发工具。WeTypeX 的输入法和用户服务单独由 modules/wetypex.nix 配置。
+由调用方锁定 nixpkgs，当前验证目标为 NixOS 26.05 x86_64-linux。[roles.nix](roles.nix) 导出可组合的 NixOS 模块，按用途选择。工作站组合为 `roles.workstation`，包括下表前 11 个角色。工具清单以模块为准。
+
+| 角色 | 主要用途 |
+| --- | --- |
+| base | Bash、Neovim、Git 和系统管理 |
+| terminal | 搜索、压缩、进程查看、tmux、Zellij、Nushell |
+| developer | Go、Rust、Python、Node、C/C++、Java、.NET、Lua、Jujutsu |
+| operations | Kubernetes、容器、备份、网络诊断和对象存储 |
+| data | PostgreSQL 17、SQLite、Redis、DuckDB、MongoDB Database Tools |
+| android | ADB、scrcpy、JADX |
+| media | 文档、PDF、图片和音视频处理 |
+| maker | Blender、OpenSCAD |
+| desktop | GNOME、字体、浏览器、VS Code 和 Notion 启动项 |
+| office | 飞书、企业微信、腾讯会议、ONLYOFFICE、Telegram |
+| agents | Codex、Claude Code、Magpie |
+| personal（可选） | 微信、Typora |
+| printing（可选） | Bambu Studio |
+
+角色只声明所需的软件和桌面配置。数据库、Samba、DNS、代理和监控程序不会因加入清单而启动服务。Nushell 和 Vim 作为额外命令提供，不切换登录 Shell 或默认编辑器。系统的 `ifstat` 由 iproute2 提供，传统版本使用 `ifstat-legacy`。
 
 在调用方的 Flake 中声明上游输入，提交调用方的 flake.lock。扩展、Magpie 和 WeTypeX 共用工作站的 nixpkgs。
 
@@ -16,21 +34,20 @@ inputs.wetypex.inputs.nixpkgs.follows = "nixpkgs";
 在 outputs 中取得 nixpkgs、extensions、magpie 和 wetypex 后，将下面的模块加入 nixosSystem 的 modules。示例假设本目录位于配置旁的 nix/，且 nixpkgs 已提供需要的 go_1_27。需要单独固定工具链时，把 goPkgs 指向相应的 Nixpkgs 输入。
 
 ```nix
-{
+let
+  roles = import ./nix/roles.nix;
+in {
   nixpkgs.overlays = [
     (import ./nix/overlay.nix {
       inherit magpie wetypex extensions;
       goPkgs = nixpkgs;
     })
   ];
-  imports = [
-    ./nix/modules/base.nix
-    ./nix/modules/development.nix
-  ];
+  imports = [ roles.base roles.terminal roles.developer roles.operations ];
 }
 ```
 
-也可只注册 Overlay，再用 `environment.systemPackages = [ pkgs.helm4 pkgs.virtctl ];` 选择单个包。go-toolchain 和 vscode-workstation 保留独立名称，避免影响其他软件的依赖。Notion 的 Chrome 启动项由 desktop 模块创建。
+纯运维机可以只导入 `roles.base`、`roles.terminal` 和 `roles.operations`。需要完整工作站和切片软件时使用 `imports = [ roles.workstation roles.printing ];`。桌面、办公和可选软件涉及非自由软件，请由调用方明确配置许可。go-toolchain 和 vscode-workstation 保留独立名称，避免影响其他软件的依赖。
 
 VS Code 扩展优先复用 nixpkgs，其次使用 nix-community 的 Marketplace 正式版索引。ty 和 TypeScript Native Preview 仍固定到已经验证的版本。更新索引后用 `code --list-extensions --show-versions` 对照当前清单。
 

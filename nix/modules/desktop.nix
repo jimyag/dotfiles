@@ -23,14 +23,10 @@
 
   environment.systemPackages = with pkgs; [
     herdr
-    magpie-app
     google-chrome
     snipaste
     bitwarden-desktop
-    wemeet
-    onlyoffice-desktopeditors
     obs-studio
-    feishu
     (makeDesktopItem {
       name = "notion";
       desktopName = "Notion";
@@ -38,11 +34,8 @@
       icon = "google-chrome";
       categories = [ "Office" ];
     })
-    wecom-community
     vscode-workstation
     plantuml-workstation
     wakatime-cli
-    ruff
-    ty
   ];
 }

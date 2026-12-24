@@ -1,14 +1,8 @@
 { pkgs, ... }: {
   environment.systemPackages = with pkgs; [
-    codex
-    claude-code
     uv
-    kubectl
-    helm4
-    kind
-    kubebuilder
-    kubernetes-controller-tools
-    virtctl
+    ruff
+    ty
     go-toolchain
     gcc
     gopls
@@ -29,23 +23,12 @@
     protoc-gen-go-grpc
     protoc-gen-go-vtproto
     gh
+    gist
+    tig
+    jujutsu
     git-lfs
     git-filter-repo
     pre-commit
-    ripgrep
-    fd
-    jq
-    yq-go
-    bat
-    eza
-    tree
-    zoxide
-    zellij
-    yazi
-    btop
-    fastfetch
-    tldr
-    _7zz
     gnumake
     cmake
     ninja
@@ -56,21 +39,9 @@
     bun
     # The 26.05 Docutils parser fails on the Python 3.12 manual.
     (builtins.removeAttrs python312 [ "doc" ])
-    act
-    actionlint
-    dive
-    trivy
-    chart-testing
-    rclone
-    restic
-    cloudflared
-    wget
-    mtr
-    iperf3
-    socat
-    websocat
     clang
     clang-tools
+    cppcheck
     pkg-config
     rustc
     cargo
@@ -83,33 +54,15 @@
     ts-node
     deno
     zulu27
-    hugo
     dotnet-sdk_10
-    pandoc
-    graphviz
     tokei
     glab
+    reflex
+    mise
+    lua
+    (lib.lowPrio luajit) # Both Lua runtimes provide bin/lua.
+    yamale
     difftastic
     autocorrect
-    openssl
-    gnupg
-    dnsutils
-    httpie
-    croc
-    nexttrace
-    pv
-    smartmontools
-    etcd
-    qemu
-    telnet
-    frpc
-    mihomo
-    prometheus-node-exporter
-    zerotierone
-    duckdb
-    ffmpeg
-    android-tools
-    scrcpy
-    openscad
   ];
 }
