@@ -165,6 +165,19 @@
           "size": {
             "px": 28
           }
+        },
+        {
+          "id": "desktop-notifications",
+          "type": "block",
+          "size": {
+            "px": 0
+          },
+          "content": {
+            "mod": "desktop-notifications",
+            "props": {
+              "blocked": false
+            }
+          }
         }
       ],
       "resizable": false
