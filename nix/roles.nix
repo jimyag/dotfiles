@@ -1,87 +1,11 @@
 # Each role is a NixOS module. Imports are additive and do not start the packaged daemons.
-rec {
+{
   base = ./modules/base.nix;
-  desktop = ./modules/desktop.nix;
-  developer = ./modules/development.nix;
+  desktop = ./modules/desktop;
+  developer = ./modules/development;
 
-  terminal = { pkgs, ... }: {
-    environment.systemPackages = with pkgs; [
-      ripgrep
-      fd
-      jq
-      yq-go
-      bat
-      eza
-      tree
-      zoxide
-      zellij
-      yazi
-      btop
-      fastfetch
-      tldr
-      _7zz
-      vim
-      tmux
-      nushell
-      hstr
-      jid
-      jd
-      lsof
-      file
-      zip
-      unzip
-      progress
-      bat-extras.batdiff
-      bat-extras.batgrep
-      bat-extras.batman
-      bat-extras.batpipe
-      bat-extras.batwatch
-      bat-extras.prettybat
-    ];
-  };
-
-  operations = { pkgs, ... }: {
-    environment.systemPackages = with pkgs; [
-      kubectl
-      helm4
-      kind
-      kubebuilder
-      kubernetes-controller-tools
-      virtctl
-      act
-      actionlint
-      dive
-      trivy
-      chart-testing
-      rclone
-      restic
-      cloudflared
-      wget
-      mtr
-      iperf3
-      socat
-      websocat
-      openssl
-      gnupg
-      dnsutils
-      httpie
-      croc
-      nexttrace
-      pv
-      smartmontools
-      etcd
-      qemu
-      telnet
-      frpc
-      mihomo
-      prometheus-node-exporter
-      zerotierone
-      ifstat-legacy
-      s3cmd
-      samba
-      unbound
-    ];
-  };
+  terminal = ./modules/terminal;
+  operations = ./modules/operations;
 
   data = { pkgs, ... }: {
     environment.systemPackages = with pkgs; [
@@ -161,19 +85,5 @@ rec {
     ];
   };
 
-  workstation = {
-    imports = [
-      base
-      terminal
-      developer
-      operations
-      data
-      android
-      media
-      maker
-      desktop
-      office
-      agents
-    ];
-  };
+  workstation = ./profiles/workstation.nix;
 }

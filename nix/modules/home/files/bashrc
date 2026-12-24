@@ -1,0 +1,28 @@
+[[ :$PATH: == *":$HOME/.local/bin:"* ]] || export PATH="$PATH:$HOME/.local/bin"
+[[ $- == *i* ]] || return
+source /etc/bashrc
+
+alias g='git'
+alias gst='git status'
+alias ga='git add'
+alias gd='git diff'
+alias gco='git checkout'
+alias gl='git pull'
+alias gp='git push'
+
+for _profile_file in alias function git-worktree-helper qiniu ai; do
+    if [[ -r "$HOME/.profile.d/$_profile_file" ]]; then
+        source "$HOME/.profile.d/$_profile_file"
+    fi
+done
+unset _profile_file
+
+if command -v zoxide >/dev/null; then
+    eval "$(zoxide init bash)"
+fi
+[[ $TERM != dumb && -t 0 && ! ${BASH_EXECUTION_STRING+x} ]] || return
+source /run/current-system/sw/share/blesh/ble.sh --noattach
+bleopt exec_errexit_mark= exec_elapsed_mark= prompt_eol_mark=
+eval "$(fzf --bash)"
+eval "$(starship init bash)"
+ble-attach

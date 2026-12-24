@@ -1,0 +1,46 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Editors and IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Local environment overrides
+.env.local
+.env.*.local
+
+# AI coding tool local state
+.antigravitycli/
+.claude/settings.local.json
+.codex/
+.codex-attachments/
+.herdr-web-ui/
+
+# Git worktrees under repository roots
+/.worktrees/
+
+# Local temporary and draft directories under repository roots
+/tmp/
+/.tmp/
+/.temp/
+/.temporary/
+/.draft/
+/.drafts/
+/draft/
+/drafts/
+/.scratch/
+/scratch/
+
+**/.claude/.cc-writes/

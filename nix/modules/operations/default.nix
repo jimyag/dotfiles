@@ -1,0 +1,42 @@
+{ pkgs, ... }: {
+  environment.systemPackages = with pkgs; [
+    kubectl
+    helm4
+    kind
+    kubebuilder
+    kubernetes-controller-tools
+    virtctl
+    act
+    actionlint
+    dive
+    trivy
+    chart-testing
+    rclone
+    restic
+    cloudflared
+    wget
+    mtr
+    iperf3
+    socat
+    websocat
+    openssl
+    gnupg
+    dnsutils
+    httpie
+    croc
+    nexttrace
+    pv
+    smartmontools
+    etcd
+    qemu
+    telnet
+    frpc
+    mihomo
+    prometheus-node-exporter
+    zerotierone
+    ifstat-legacy
+    s3cmd
+    samba
+    unbound
+  ];
+}

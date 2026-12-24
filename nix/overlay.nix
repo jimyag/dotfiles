@@ -18,24 +18,24 @@ in
     splitrail
     omnidiff
     formattag
-    angular-cli
     ;
   go-toolchain = goPkgs.legacyPackages.${final.stdenv.hostPlatform.system}.go_1_27;
   helm4 = final.callPackage ./pkgs/helm4.nix { };
   virtctl = final.callPackage ./pkgs/virtctl.nix { };
-  herdr = final.callPackage ./pkgs/herdr.nix { };
+  herdr = final.callPackage ./pkgs/herdr/package.nix { };
   magpie-app = (magpie.overlays.default final prev).magpie;
-  wecom-community = final.callPackage ./pkgs/wecom.nix { };
-  fcitx5-wetypex = final.callPackage ./pkgs/wetypex.nix {
+  wecom-community = final.callPackage ./pkgs/wecom/package.nix { };
+  fcitx5-wetypex = final.callPackage ./pkgs/wetypex/package.nix {
     upstream = (wetypex.overlays.default final prev).fcitx5-wetypex;
     src = wetypex.outPath;
   };
-  vscode-workstation = final.callPackage ./pkgs/vscode.nix {
+  vscode-workstation = final.callPackage ./pkgs/vscode/package.nix {
     inherit plantuml;
     marketplace = (extensions.overlays.default final prev).vscode-marketplace-release;
   };
   plantuml-workstation = plantuml;
-  ts-node = final.callPackage ./pkgs/ts-node { };
+  angular-cli = final.callPackage ./pkgs/angular/package.nix { };
+  ts-node = final.callPackage ./pkgs/ts-node/package.nix { };
 
   # Expose only the clients, without the other frp and inetutils programs.
   frpc = final.linkFarm "frpc" { "bin/frpc" = final.lib.getExe' final.frp "frpc"; };

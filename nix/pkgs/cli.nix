@@ -4,8 +4,6 @@
   fetchzip,
   runCommand,
   buildGoModule,
-  importNpmLock,
-  nodejs_26,
 }:
 let
   # The release binaries are static Linux amd64 builds.
@@ -74,21 +72,4 @@ in
     };
     vendorHash = "sha256-lXRUN/e9sDY6o3VmBVJCtVSnz1Yoa+e3bOmaNoWejus=";
   };
-  angular-cli =
-    let
-      version =
-        (builtins.fromJSON (builtins.readFile ./angular/package.json)).dependencies."@angular/cli";
-      modules = importNpmLock.buildNodeModules {
-        npmRoot = ./angular;
-        nodejs = nodejs_26;
-        derivationArgs = {
-          pname = "angular-cli-modules";
-          inherit version;
-        };
-      };
-    in
-    runCommand "angular-cli-${version}" { } ''
-      mkdir -p "$out/bin"
-      ln -s ${modules}/node_modules/.bin/ng "$out/bin/ng"
-    '';
 }

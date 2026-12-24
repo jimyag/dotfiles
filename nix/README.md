@@ -1,5 +1,15 @@
 # NixOS 工作站模块
 
+## 目录和用户配置
+
+- `roles.nix` 导出各角色，`profiles/workstation.nix` 组合完整工作站。较大的功能在 `modules/<功能>/default.nix`。
+- 复杂软件包放在 `pkgs/<包>/package.nix`，静态 CLI 共用 `pkgs/cli.nix`。上游输入和版本由调用仓库提供。
+- 将 `./nix/modules/home` 加到 Home Manager 的 modules，可管理 Bash 入口、Git 忽略规则、Starship、通用 Shell 函数、cftunnel 和 kdebug-pod。用户和 home.stateVersion 由调用方指定。
+
+公共配置源在 `modules/home/files/`。仓库里的 `home/` 保留兼容链接供 Mac 和其他现有环境使用。修改真实源文件，避免写穿链接。不要把私钥、密码或其他秘密放入 Nix 输入。
+
+## 系统角色
+
 由调用方锁定 nixpkgs，当前验证目标为 NixOS 26.05 x86_64-linux。[roles.nix](roles.nix) 导出可组合的 NixOS 模块，按用途选择。工作站组合为 `roles.workstation`，包括下表前 11 个角色。工具清单以模块为准。
 
 | 角色 | 主要用途 |

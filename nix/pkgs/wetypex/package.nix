@@ -5,7 +5,7 @@
 }:
 upstream.overrideAttrs (old: {
   passthru = (old.passthru or { }) // {
-    archives = (builtins.fromJSON (builtins.readFile (src + "/data/runtime-profiles.json"))).archives;
+    inherit (builtins.fromJSON (builtins.readFile (src + "/data/runtime-profiles.json"))) archives;
   };
   # The fork added a closing brace just before receiveVoice().
   patches = map (
