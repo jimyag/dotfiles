@@ -25,7 +25,7 @@
 | desktop | GNOME、字体、浏览器、VS Code 和 Notion 启动项 |
 | office | 飞书、企业微信、腾讯会议、ONLYOFFICE、Telegram |
 | agents | Codex、Claude Code、Magpie |
-| personal（可选） | 微信、Typora |
+| personal（可选） | 微信、Typora、网易云音乐 GTK（社区客户端） |
 | printing（可选） | Bambu Studio |
 
 角色只声明所需的软件和桌面配置。数据库、Samba、DNS、代理和监控程序不会因加入清单而启动服务。Nushell 和 Vim 作为额外命令提供，不切换登录 Shell 或默认编辑器。系统的 `ifstat` 由 iproute2 提供，传统版本使用 `ifstat-legacy`。

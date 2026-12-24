@@ -76,6 +76,7 @@
     environment.systemPackages = with pkgs; [
       wechat
       typora
+      netease-cloud-music-gtk
     ];
   };
 
