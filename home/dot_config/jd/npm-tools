@@ -1,12 +1,22 @@
 # Node-based tools and their native releases, managed through jd.
-angular-cli
-gemini-cli
+
+# role: terminal
 inshellisense
-codex
-codex-code-mode-host
-doctoc
-opencommit
+
+# role: developer
+angular-cli
 pnpm
 ts-node
 typescript-language-server
 typescript
+
+# role: agents
+codex
+codex-code-mode-host
+
+# role: media
+doctoc
+
+# role: extras
+gemini-cli
+opencommit

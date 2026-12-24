@@ -1,8 +1,27 @@
 version: '3'
 
 tasks:
+  mac:plan:
+    cmds:
+      - python3 scripts/mac_roles.py -- {{.ROLES | default "workstation" | shellQuote}}
+  mac:install:
+    requires:
+      vars: [ROLES]
+    cmds:
+      - python3 scripts/mac_roles.py --install -- {{.ROLES | shellQuote}}
   check:
     cmds:
+      - |
+        python3 - <<'PY'
+        import subprocess
+        def plan(roles):
+            return subprocess.check_output(["python3", "scripts/mac_roles.py", roles], text=True).splitlines()
+        assert plan("data,data") == plan("data")
+        assert "jd postgresql-17" in plan("data") and "jd kubectl" not in plan("data")
+        assert "jd etcd --method brew" in plan("operations")
+        assert 'cask "blender"' in plan("maker")
+        assert not set(plan("extras,printing,personal")).intersection(plan("workstation"))
+        PY
       - for file in install.sh scripts/*.sh skills/codecov-coverage/scripts/*.sh; do bash -n "$file" || exit 1; done
       - bash scripts/test-starship.sh
       - bash scripts/test-terminal-tools.sh

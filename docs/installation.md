@@ -1,5 +1,13 @@
 # 环境安装
 
+## Mac 按角色选择工具
+
+在公开仓库根目录用 `task mac:plan ROLES=developer,operations` 预览，确认后用 `task mac:install ROLES=developer,operations` 安装。无需应用个人配置。也可直接执行 `python3 scripts/mac_roles.py developer,operations`，只有显式追加 `--install` 才执行安装。需要 Python 3.9+，安装时需要 Homebrew 和 jd，含 Node 工具的角色还需要可用的 node 和 npm。
+
+角色沿用 [NixOS 的用途分类](../nix/README.md)，具体软件按平台区分。Mac 的 workstation 包含 base、terminal、developer、operations、data、android、media、maker、desktop、office、agents。personal、printing 和 extras 按需选择。Mac 的 extras 包含 Chezmoi 和额外的 Agent 工具。多个角色以逗号分隔，不会卸载未选择的工具或主动重启服务。
+
+角色标注直接写在 `home/Brewfile`、`home/dot_config/jd/macos-tools` 和 `home/dot_config/jd/npm-tools` 的 `# role: 名称` 分段中。同一个软件只声明一次。现有整机恢复仍读取完整清单，不按角色过滤。
+
 ## NixOS
 
 使用 `WORKSTATION_REV` 指定私仓完整提交号，建议同时固定引导脚本的公开提交。已有仓库与指定提交不一致时会停止。私仓采用稀疏检出，GitHub 设备登录仍需有私仓访问权限。

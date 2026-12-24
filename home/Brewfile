@@ -1,34 +1,69 @@
 # CLI tools are managed by jd; see ~/.config/jd/macos-tools.
-# Android SDK component
-cask "android-platform-tools"
-# Desktop password and login vault
-cask "bitwarden"
-# Menu bar usage monitor for Codex and Claude
-cask "codexbar"
-# Developer platform
-cask "dotnet-sdk"
-cask "font-fira-code-nerd-font"
-cask "font-symbols-only-nerd-font"
+
+# role: terminal
 # Terminal emulator that uses platform-native UI and GPU acceleration
 cask "ghostty"
+cask "font-fira-code-nerd-font"
+cask "font-symbols-only-nerd-font"
+cask "font-maple-mono-nl-nf-cn"
+
+# role: android
+# Android SDK component
+cask "android-platform-tools"
+
+# role: agents
+# Menu bar usage monitor for Codex and Claude
+cask "codexbar"
+
+# role: desktop
+# Desktop password and login vault
+cask "bitwarden"
 # Web browser
 cask "google-chrome"
 # Window manager
 cask "loop"
 # File system integration
 cask "macfuse"
-# Open-source software for live streaming and screen recording
-cask "obs"
-# Replacement for Docker Desktop
-cask "orbstack"
 # Control your tools with a few keystrokes
 cask "raycast"
 # System monitor for the menu bar
 cask "stats"
 # Menu bar manager
 cask "thaw"
+cask "snipaste"
+
+# role: operations
+# Replacement for Docker Desktop
+cask "orbstack"
+
+# role: media
+# Open-source software for live streaming and screen recording
+cask "obs"
+
+# role: maker
+cask "blender"
+cask "openscad@snapshot"
+
+# role: printing
+cask "bambu-studio"
+
+# role: office
+cask "lark"
+cask "onlyoffice"
+cask "tencent-meeting"
+cask "telegram-desktop"
+cask "wechatwork"
+
+# role: personal
+cask "typora"
+cask "wechat"
+
+# role: developer
+# Developer platform
+cask "dotnet-sdk"
 # OpenJDK distribution from Azul
 cask "zulu"
+cask "visual-studio-code"
 vscode "aaron-bond.better-comments"
 vscode "antfu.file-nesting"
 vscode "catppuccin.catppuccin-vsc"

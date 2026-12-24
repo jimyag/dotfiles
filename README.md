@@ -24,6 +24,8 @@ npx skills add jimyag/dotfiles --skill systematic-debugging
 
 ## 使用文档
 
+按用途选择工具见 [NixOS 角色](nix/README.md) 和 [Mac 工具预览](docs/installation.md#mac-按角色选择工具)。Mac 可先运行 `task mac:plan ROLES=developer,operations`，只输出清单。
+
 NixOS 工作站使用 [Nix 模块](nix/README.md) 管理系统。已有基础系统的个人设备可以执行 `bash install.sh --private --host 主机名 --profile workstation`。新设备先检查脚本来源和版本，使用普通用户运行。
 
 | 文档 | 内容 |
