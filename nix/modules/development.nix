@@ -4,12 +4,12 @@
     claude-code
     uv
     kubectl
-    (import ../packages/helm.nix { inherit pkgs; })
+    helm4
     kind
     kubebuilder
     kubernetes-controller-tools
-    (import ../packages/virtctl.nix { inherit pkgs; })
-    (import ../packages/go.nix { inherit pkgs; })
+    virtctl
+    go-bin
     gcc
     gopls
     delve
@@ -80,7 +80,7 @@
     cargo-audit
     typescript
     typescript-language-server
-    (import ../packages/ts-node { inherit pkgs; })
+    ts-node
     deno
     zulu27
     hugo
@@ -101,8 +101,8 @@
     smartmontools
     etcd
     qemu
-    (runCommand "telnet" { } "mkdir -p $out/bin; ln -s ${inetutils}/bin/telnet $out/bin/telnet")
-    (runCommand "frpc" { } "mkdir -p $out/bin; ln -s ${frp}/bin/frpc $out/bin/frpc")
+    telnet
+    frpc
     mihomo
     prometheus-node-exporter
     zerotierone

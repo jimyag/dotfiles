@@ -1,13 +1,4 @@
 { pkgs, ... }:
-let
-  notion = pkgs.makeDesktopItem {
-    name = "notion";
-    desktopName = "Notion";
-    exec = "${pkgs.google-chrome}/bin/google-chrome-stable --app=https://www.notion.so/";
-    icon = "google-chrome";
-    categories = [ "Office" ];
-  };
-in
 {
   services.displayManager.gdm.enable = true;
   services.desktopManager.gnome.enable = true;
@@ -31,8 +22,8 @@ in
   ];
 
   environment.systemPackages = with pkgs; [
-    (import ../packages/herdr.nix { inherit pkgs; })
-    (import ../packages/magpie.nix { inherit pkgs; })
+    herdr
+    magpie-app
     google-chrome
     snipaste
     bitwarden-desktop
@@ -40,6 +31,12 @@ in
     onlyoffice-desktopeditors
     obs-studio
     feishu
-    notion
+    notion-web
+    wecom-community
+    vscode-workstation
+    plantuml-workstation
+    wakatime-cli
+    ruff
+    ty
   ];
 }

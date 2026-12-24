@@ -1,22 +1,35 @@
-{ pkgs }:
-pkgs.stdenvNoCC.mkDerivation {
+{
+  stdenvNoCC,
+  fetchurl,
+  autoPatchelfHook,
+  libxcb,
+  libxkbcommon,
+  stdenv,
+  wayland,
+  vulkan-loader,
+  libX11,
+  libGL,
+  makeDesktopItem,
+}:
+stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "herdr-app";
   version = "0.1.21";
-  src = pkgs.fetchurl {
-    url = "https://releases.herdr.dev/app/0.1.21/herdr-app-linux-x86_64.tar.gz";
+  src = fetchurl {
+    url = "https://releases.herdr.dev/app/${finalAttrs.version}/herdr-app-linux-x86_64.tar.gz";
     sha256 = "bcd5055b2309268cdd9e7fa4b6ddfa3e3abc5c6ffb133dcbe61cea44a4a51d35";
   };
-  core = pkgs.fetchurl {
-    url = "https://releases.herdr.dev/core/0.1.23/herdr-core-linux-x86_64.tar.gz";
+  passthru.coreVersion = "0.1.23";
+  core = fetchurl {
+    url = "https://releases.herdr.dev/core/${finalAttrs.passthru.coreVersion}/herdr-core-linux-x86_64.tar.gz";
     sha256 = "c2779a183d8dae5183e08a3492b7fcb24e95d5da26386428365a884a9c02066d";
   };
-  nativeBuildInputs = [ pkgs.autoPatchelfHook ];
-  buildInputs = with pkgs; [
+  nativeBuildInputs = [ autoPatchelfHook ];
+  buildInputs = [
     libxcb
     libxkbcommon
     stdenv.cc.cc.lib
   ];
-  runtimeDependencies = with pkgs; [
+  runtimeDependencies = [
     wayland
     vulkan-loader
     libX11
@@ -32,7 +45,7 @@ pkgs.stdenvNoCC.mkDerivation {
     ln -s herdr-app $out/bin/herdr
     install -Dm644 herdr-app.svg $out/share/icons/hicolor/scalable/apps/herdr-app.svg
     install -Dm644 ${
-      pkgs.makeDesktopItem {
+      makeDesktopItem {
         name = "herdr-app";
         desktopName = "Herdr";
         exec = "herdr-app";
@@ -44,4 +57,5 @@ pkgs.stdenvNoCC.mkDerivation {
       }
     }/share/applications/herdr-app.desktop $out/share/applications/herdr-app.desktop
   '';
-}
+  meta.platforms = [ "x86_64-linux" ];
+})
