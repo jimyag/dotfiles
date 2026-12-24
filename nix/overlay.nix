@@ -6,9 +6,20 @@
 }:
 final: prev:
 let
+  cli = final.callPackage ./pkgs/cli.nix { };
   plantuml = final.plantuml.override { jre = final.zulu27; };
 in
 {
+  inherit (cli)
+    jd
+    ripples
+    lark-cli
+    wecom-cli
+    splitrail
+    omnidiff
+    formattag
+    angular-cli
+    ;
   go-toolchain = goPkgs.legacyPackages.${final.stdenv.hostPlatform.system}.go_1_27;
   helm4 = final.callPackage ./pkgs/helm4.nix { };
   virtctl = final.callPackage ./pkgs/virtctl.nix { };
@@ -29,4 +40,8 @@ in
   # Expose only the clients, without the other frp and inetutils programs.
   frpc = final.linkFarm "frpc" { "bin/frpc" = final.lib.getExe' final.frp "frpc"; };
   telnet = final.linkFarm "telnet" { "bin/telnet" = final.lib.getExe' final.inetutils "telnet"; };
+  cli-aliases = final.linkFarm "cli-aliases" {
+    "bin/codediff" = final.lib.getExe cli.omnidiff;
+    "bin/golangci-lint-v2" = final.lib.getExe' final.golangci-lint "golangci-lint";
+  };
 }

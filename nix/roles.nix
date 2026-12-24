@@ -25,6 +25,7 @@ rec {
       nushell
       hstr
       jid
+      jd
       lsof
       file
       zip
@@ -127,6 +128,8 @@ rec {
   office = { pkgs, ... }: {
     environment.systemPackages = with pkgs; [
       feishu
+      lark-cli
+      wecom-cli
       wecom-community
       wemeet
       onlyoffice-desktopeditors
@@ -139,6 +142,9 @@ rec {
       codex
       claude-code
       magpie-app
+      splitrail
+      ctx7
+      mcporter
     ];
   };
 

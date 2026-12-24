@@ -4,6 +4,10 @@
     ruff
     ty
     go-toolchain
+    formattag
+    ripples
+    omnidiff
+    cli-aliases
     gcc
     gopls
     delve
@@ -52,6 +56,7 @@
     typescript
     typescript-language-server
     ts-node
+    angular-cli
     deno
     zulu27
     dotnet-sdk_10
