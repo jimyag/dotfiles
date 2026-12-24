@@ -1,4 +1,5 @@
-final: _:
+{ magpie, wetypex }:
+final: prev:
 let
   plantuml = final.plantuml.override { jre = final.zulu27; };
 in
@@ -7,9 +8,12 @@ in
   helm4 = final.callPackage ./pkgs/helm4.nix { };
   virtctl = final.callPackage ./pkgs/virtctl.nix { };
   herdr = final.callPackage ./pkgs/herdr.nix { };
-  magpie-app = final.callPackage ./pkgs/magpie.nix { };
+  magpie-app = (magpie.overlays.default final prev).magpie;
   wecom-community = final.callPackage ./pkgs/wecom.nix { };
-  fcitx5-wetypex = final.callPackage ./pkgs/wetypex.nix { };
+  fcitx5-wetypex = final.callPackage ./pkgs/wetypex.nix {
+    upstream = (wetypex.overlays.default final prev).fcitx5-wetypex;
+    src = wetypex.outPath;
+  };
   vscode-workstation = final.callPackage ./pkgs/vscode.nix { inherit plantuml; };
   plantuml-workstation = plantuml;
   notion-web = final.callPackage ./pkgs/notion.nix { };
