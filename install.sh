@@ -59,6 +59,7 @@ if [[ $(uname -s) == Linux && -r /etc/os-release ]] && grep -Eq '^ID="?nixos"?$'
   esac
   if [[ ! -e Taskfile.yml && ! -e home && ! -e nix && ! -e .git/index ]]; then
     git config --local credential.https://github.com.helper '!gh auth git-credential'
+    git config --local submodule.public_dotfiles.url https://github.com/jimyag/dotfiles.git
     revision=${WORKSTATION_REV:-HEAD}
     [[ $revision == HEAD || $revision =~ ^[0-9a-f]{40}$ ]] || exit 2
     git show "$revision:scripts/nixos-sparse" | git sparse-checkout set --no-cone --stdin

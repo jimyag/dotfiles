@@ -1,6 +1,6 @@
+[[ :$PATH: == *":$HOME/.local/bin:"* ]] || export PATH="$PATH:$HOME/.local/bin"
 [[ $- == *i* ]] || return
 source /etc/bashrc
-export PATH="$HOME/.local/bin:$PATH"
 
 alias g='git'
 alias gst='git status'
