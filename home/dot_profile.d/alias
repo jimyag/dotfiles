@@ -1,8 +1,10 @@
 alias v="nvim"
 alias vi="nvim"
-alias vim="nvim"
+if [[ -n ${ZSH_VERSION-} ]]; then
+    alias vim="nvim"
+    alias .='cd ..'
+fi
 alias gopprof='go tool pprof -http : '
-alias .='cd ..'
 alias ..='cd ../..'
 alias ...='cd ../../..'
 alias ....='cd ../../../..'

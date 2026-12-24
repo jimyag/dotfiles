@@ -68,4 +68,16 @@ zsh -f -ic '
     (( ${#leftovers} == 0 ))
 ' -- "$repo_root" "$tmpdir"
 
+HOME="$tmpdir/home" bash --noprofile --norc -c '
+    set -eu
+    source "$1/home/dot_profile.d/alias"
+    source "$1/home/dot_profile.d/function"
+    alias gotest >/dev/null
+    [[ $(type -t .) == builtin && $(type -t za) == function ]]
+    export TMPDIR="$2"
+    yazi() { printf "%s\n" "$TMPDIR/target with spaces" > "${1#--cwd-file=}"; }
+    y
+    [[ "$PWD" == "$TMPDIR/target with spaces" ]]
+' -- "$repo_root" "$tmpdir"
+
 echo 'Terminal tools checks passed'

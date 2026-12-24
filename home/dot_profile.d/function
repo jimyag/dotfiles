@@ -19,17 +19,19 @@ function git_checkout_pr(){
   # 默认使用原来的方式
   git fetch upstream pull/$1/head:pr-$1 && git checkout pr-$1 && git branch --set-upstream-to=upstream/pull/$1/head pr-$1
 }
-alias gitpr="git_checkout_pr $1"
+alias gitpr=git_checkout_pr
 
 function git_clean_branch(){
   git remote prune origin || return 1
 
-  local -a branches
-  branches=("${(@f)$(git for-each-ref \
-    --format='%(refname:short) %(upstream:track)' \
-    refs/heads | awk '$2 == "[gone]" {print $1}')}")
+  local -a branches=()
+  local refs name track
+  refs=$(git for-each-ref --format='%(refname:short) %(upstream:track)' refs/heads) || return
+  while read -r name track; do
+    [[ "$track" == "[gone]" ]] && branches+=("$name")
+  done <<< "$refs"
 
-  if [[ -z "${branches[1]:-}" ]]; then
+  if (( ${#branches[@]} == 0 )); then
     echo "No gone branches found."
     return 0
   fi
@@ -61,7 +63,7 @@ function bak(){
   fi
   local file=$1
   local bak_file="${file}.$(date +%Y%m%d%H%M%S)"
-  cp $file $bak_file
+  cp -- "$file" "$bak_file" || return
   echo "Backup $file to $bak_file"
 }
 
@@ -125,15 +127,17 @@ function ssh_remove_host(){
   ssh-keygen -f "$HOME/.ssh/known_hosts" -R "$1"
 }
 
-function ca() {
-  chezmoi apply "$@" || return
-  # shellcheck disable=SC1091
-  source "$HOME/.zshrc"
-}
+if [[ -n ${ZSH_VERSION-} ]]; then
+  function ca() {
+    chezmoi apply "$@" || return
+    # shellcheck disable=SC1091
+    source "$HOME/.zshrc"
+  }
 
-function chezmoiu() {
-  chezmoi update "$@"
-}
+  function chezmoiu() {
+    chezmoi update "$@"
+  }
+fi
 
 function y() {
     local tmp cwd result

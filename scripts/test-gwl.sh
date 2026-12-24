@@ -2,7 +2,13 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-zsh <<'ZSH'
+for shell in zsh bash; do
+    "$shell" <<'ZSH'
+if [[ -n ${BASH_VERSION-} ]]; then
+    print() {
+        if [[ $1 == -u2 ]]; then shift; printf '%s\n' "$*" >&2; else printf '%s\n' "$*"; fi
+    }
+fi
 source home/dot_profile.d/git-worktree-helper
 
 function git() {
@@ -57,3 +63,4 @@ for scenario in parent upstream origin missing failure branch-issue; do
 done
 print 'gwl checks passed'
 ZSH
+done
