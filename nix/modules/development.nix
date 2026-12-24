@@ -9,7 +9,7 @@
     kubebuilder
     kubernetes-controller-tools
     virtctl
-    go-bin
+    go-toolchain
     gcc
     gopls
     delve

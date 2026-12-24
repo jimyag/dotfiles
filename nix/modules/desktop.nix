@@ -31,7 +31,13 @@
     onlyoffice-desktopeditors
     obs-studio
     feishu
-    notion-web
+    (makeDesktopItem {
+      name = "notion";
+      desktopName = "Notion";
+      exec = "${google-chrome}/bin/google-chrome-stable --app=https://www.notion.so/";
+      icon = "google-chrome";
+      categories = [ "Office" ];
+    })
     wecom-community
     vscode-workstation
     plantuml-workstation

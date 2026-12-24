@@ -1,10 +1,15 @@
-{ magpie, wetypex }:
+{
+  magpie,
+  wetypex,
+  extensions,
+  goPkgs,
+}:
 final: prev:
 let
   plantuml = final.plantuml.override { jre = final.zulu27; };
 in
 {
-  go-bin = final.callPackage ./pkgs/go-bin.nix { };
+  go-toolchain = goPkgs.legacyPackages.${final.stdenv.hostPlatform.system}.go_1_27;
   helm4 = final.callPackage ./pkgs/helm4.nix { };
   virtctl = final.callPackage ./pkgs/virtctl.nix { };
   herdr = final.callPackage ./pkgs/herdr.nix { };
@@ -14,9 +19,11 @@ in
     upstream = (wetypex.overlays.default final prev).fcitx5-wetypex;
     src = wetypex.outPath;
   };
-  vscode-workstation = final.callPackage ./pkgs/vscode.nix { inherit plantuml; };
+  vscode-workstation = final.callPackage ./pkgs/vscode.nix {
+    inherit plantuml;
+    marketplace = (extensions.overlays.default final prev).vscode-marketplace-release;
+  };
   plantuml-workstation = plantuml;
-  notion-web = final.callPackage ./pkgs/notion.nix { };
   ts-node = final.callPackage ./pkgs/ts-node { };
 
   # Expose only the clients, without the other frp and inetutils programs.
