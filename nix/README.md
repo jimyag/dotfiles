@@ -45,7 +45,7 @@ in {
 | maker | Blender、OpenSCAD |
 | desktop | GNOME、字体、浏览器、VS Code 和 Notion 启动项 |
 | office | 飞书、企业微信、腾讯会议、ONLYOFFICE、Telegram |
-| agents | Codex、Claude Code、Magpie、askshell、ai-token-exporter 和 codex-quota-keeper |
+| agents | Codex、Claude Code、Magpie、ai-token-exporter、Splitrail、Context7 和 MCPorter |
 | personal（可选） | 微信、Typora、网易云音乐 GTK（社区客户端） |
 | printing（可选） | Bambu Studio |
 

@@ -19,8 +19,6 @@ in
     omnidiff
     formattag
     ai-token-exporter
-    askshell
-    codex-quota-keeper
     ;
   codex = final.callPackage ./pkgs/codex.nix { };
   claude-code = prev.claude-code.override {
