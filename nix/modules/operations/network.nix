@@ -14,7 +14,7 @@
     nexttrace
     telnet
     frpc
-    mihomo
+    dae
     zerotierone
     ifstat-legacy
     unbound

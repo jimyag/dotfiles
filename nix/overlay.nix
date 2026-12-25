@@ -20,7 +20,7 @@ in
     ai-token-exporter
     ;
   codex = final.callPackage ./pkgs/codex.nix { };
-  mihomo = final.callPackage ./pkgs/mihomo.nix { };
+  dae = final.callPackage ./pkgs/dae.nix { };
   claude-code = prev.claude-code.override {
     manifest = {
       version = "2.1.358";
