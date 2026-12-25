@@ -8,6 +8,8 @@
 
 公共配置源在 `modules/home/files/`。仓库里的 `home/` 保留兼容链接供 Mac 和其他现有环境使用。修改真实源文件，避免写穿链接。不要把私钥、密码或其他秘密放入 Nix 输入。
 
+Mihomo 使用 MetaCubeX 的 Linux amd64 稳定版发布包，版本和哈希固定在 `pkgs/mihomo.nix`。network 角色只安装命令。由具体主机选择服务方式并在 Store 外提供代理配置。
+
 ## 按需选用
 
 在已加载本仓库 Overlay 的 NixOS 模块中，可以只装所需工具。下面的组合不引入 Java、Rust 或 GNOME。
