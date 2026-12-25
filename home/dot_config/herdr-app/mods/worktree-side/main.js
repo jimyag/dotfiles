@@ -5,6 +5,7 @@
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { agents, terminals, panes, spaces, machines, run, exec, appHome, checking, theme, shared, setShared, setAgentOrder, openOverlay, window, layout, keys, settings } from "herdr";
+import { byUse, moves } from "./order.js";
 
 const RANK = { blocked: 4, done: 3, working: 2, idle: 1 };
 const RESTING = 12 * 3600000; // idle this long folds away
@@ -32,7 +33,7 @@ function shortcut(action) {
 const withKeys = (text, ...pairs) => [text, ...pairs.map(([action, does]) => [shortcut(action), does]).filter(([key]) => key).map((pair) => pair.join(" "))].join("\n");
 
 const base = (path) => path.replace(/\/+$/, "").split("/").pop();
-const chrome = (name) => svg(`mods/workspace-chrome/${name}.svg`).flex_none();
+const chrome = (name) => svg(name.includes("/") ? name : `mods/workspace-chrome/${name}.svg`).flex_none();
 const chevron = (open) => `chevron-${open ? "down" : "right"}`;
 const fill = (text) => div().flex_1().min_w(0).truncate().child(text); // takes the room left, cut short
 const note = (text, color) => div().flex_none().text_color(color).child(text); // keeps its width
@@ -79,12 +80,14 @@ export default class Projects extends View {
     this.unfolded = stored("unfolded"); // spaces showing their resting agents
     this.folded = stored("folded"); // spaces showing only their title
     this.closed = stored("closed"); // machines folded away
+    this.recent = [...stored("recent")]; // space ids, last used first
     this.widths = {}; // the hovered row's texts -> their width and the room they have
+    this.drag = null; // { from, over }: the space held by its title, and the one it is over
     this.seen = {}; // agent -> its status at the last look
     this.allAt = 0;
     this.activeAt = 0;
     if (checking()) return;
-    cx.timer.every(1000, (cx) => this.look(cx));
+    cx.timer.every(1000, (cx) => { this.use(); this.look(cx); });
   }
 
   toggle(name, id, cx) {
@@ -243,12 +246,48 @@ export default class Projects extends View {
     ]);
   }
 
+  // Notes the space in use. Checked each second, so spaces only passed through don't count.
+  use() {
+    const list = spaces(), id = list.find((s) => s.active)?.id;
+    if (!id || !window()?.active || this.recent[0] === id) return;
+    this.recent = [id, ...this.recent.filter((k) => k !== id && list.some((s) => s.id === k))];
+    localStorage.setItem("recent", JSON.stringify(this.recent));
+  }
+
+  sort() {
+    const list = spaces();
+    for (const move of moves(list.map((s) => s.id), byUse(list, this.recent))) run("space.move", move);
+  }
+
+  // Lets a held space be dropped on this one, taking its place. Spaces stay on their machine.
+  dropTarget(t, s, el) {
+    const list = spaces(), from = list.find((k) => k.id === this.drag?.from);
+    const target = Boolean(from) && from.id !== s.id && this.drag.over === s.id;
+    return el.relative().id(`block-${s.id}`)
+      .when(from?.id === s.id && this.drag.over !== s.id, (el) => el.opacity(0.5))
+      .when(target, (el) => el.child(div().absolute().left(0).right(0).h(2).bg(t.accent)
+        .when(from?.index < s.index, (line) => line.bottom(0)).when(from?.index > s.index, (line) => line.top(0))))
+      .on_mouse_move((e, cx) => {
+        if (!this.drag) return;
+        const held = e.pressed_button === "left"; // else it was let go outside the sidebar
+        const over = from?.machine === s.machine ? s.id : null;
+        if (held && this.drag.over === over) return;
+        this.drag = held ? { ...this.drag, over } : null;
+        cx.notify();
+      })
+      .on_mouse_up("left", (_e, cx) => {
+        if (target) run("space.move", { id: from.id, index: s.index });
+        this.drag = null;
+        cx.notify();
+      });
+  }
+
   // A project with sessions is a card; one without is a single quiet line.
   space(t, s, mine, all, listed, colors) {
     const tint = this.tint(t, s, colors);
     if (!mine.length) return v_flex().flex_none().pl(9).pr(5).child(this.spaceTitle(t, s, mine, false, tint));
     const folded = this.folded.has(s.id);
-    return v_flex().relative().flex_none().my(4).p(4).pl(8).gap(1).rounded(10).border(1).border_color(t.border).bg(t.background)
+    return v_flex().flex_none().my(4).p(4).pl(8).gap(1).rounded(10).border(1).border_color(t.border).bg(t.background)
       .child(this.spaceTitle(t, s, mine, folded, tint))
       .children(folded ? [] : this.sessions(t, s, mine, all, listed, tint))
       .child(div().absolute().left(3).top(7).bottom(7).w(3).rounded(1.5).bg(tint));
@@ -260,6 +299,7 @@ export default class Projects extends View {
       .when(s.active && (folded || !mine.some((a) => a.focused)), (el) => el.bg(t.selected)).hover((el) => el.bg(t.hover))
       .on_hover((on, cx) => this.hover(id, on, cx))
       .on_click(() => run("space.select", { id: s.id }))
+      .on_mouse_down("left", () => { this.drag = { from: s.id, over: s.id }; })
       .on_mouse_down("right", () => openOverlay({ mod: "menu", kind: "popup", width: 200, height: 260, props: { tab: "space", target: { id: s.id } } }))
       .child(this.avatar(s, tint))
       .child(div().id(`name-${s.id}`).flex_1().min_w(0).truncate()
@@ -315,13 +355,14 @@ export default class Projects extends View {
     const names = [null, ...new Set([...machines().map((m) => m.name), ...list.map((s) => s.machine)].filter(Boolean))];
     const rows = names.flatMap((name) => {
       const mine = list.filter((s) => (s.machine ?? null) === name);
-      return [...(name ? [this.machine(t, name)] : []), ...(this.closed.has(name) ? [] : mine.map((s) => this.space(t, s, of.get(s.id), all, listed, colors)))];
+      return [...(name ? [this.machine(t, name)] : []), ...(this.closed.has(name) ? [] : mine.map((s) => this.dropTarget(t, s, this.space(t, s, of.get(s.id), all, listed, colors))))];
     });
     return v_flex().size_full().min_h(0).bg(t.chrome).text_size(13)
       .child(h_flex().h(34).px(10).gap(4).flex_none().items_center()
         .child(h_flex().id("search").flex_1().h(28).px(9).gap(7).items_center().rounded(7).bg(t.hover).text_size(12.5).text_color(t.dim).cursor_pointer()
           .hover((s) => s.text_color(t.foreground)).on_click(() => run("mod.open", { name: "task-picker" })).child(chrome("search").size(13)).child(fill("搜索会话和项目"))
           .children([shortcut("mod.open:task-picker")].filter(Boolean).map((key) => div().flex_none().text_size(11.5).child(key))))
+        .child(this.small(t, "space-sort", "mods/worktree-side/sort.svg", "按最近使用排序：刚用过的项目排前面", () => this.sort()))
         .child(this.small(t, "space-new", "plus", "在本机新建项目", () => run("space.new", { machine: "" }))))
       .child(v_flex().id("projects").flex_1().min_h(0).px(8).pb(12).overflow_y_scrollbar().children(rows));
   }
