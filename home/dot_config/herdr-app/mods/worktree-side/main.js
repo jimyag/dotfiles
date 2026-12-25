@@ -21,9 +21,11 @@ const TEXT = 31; // from a session row's edge to its text, past the icon
 const MODIFIERS = ["ctrl", "alt", "shift", "cmd"]; // macOS order
 const KEYS = { cmd: "⌘", ctrl: "⌃", alt: "⌥", shift: "⇧", up: "↑", down: "↓", left: "←", right: "→" };
 
+let bindings = []; // keys(), read once per render: it is slow, and every tooltip asks
+
 // The key bound to an action, as macOS writes it; null when keys.json binds none.
 function shortcut(action) {
-  const bound = keys().find((k) => k.section === "global" && k.action === action)?.keys;
+  const bound = bindings.find((k) => k.section === "global" && k.action === action)?.keys;
   if (!bound) return null;
   const parts = bound.split("-"), key = parts.pop();
   return [...parts.sort((a, b) => MODIFIERS.indexOf(a) - MODIFIERS.indexOf(b)), key].map((part) => KEYS[part] ?? part.toUpperCase()).join("");
@@ -82,7 +84,7 @@ export default class Projects extends View {
     this.closed = stored("closed"); // machines folded away
     this.recent = [...stored("recent")]; // space ids, last used first
     this.widths = {}; // the hovered row's texts -> their width and the room they have
-    this.drag = null; // { from, over }: the space held by its title, and the one it is over
+    this.drag = null; // { from, machine, over }: the space held by its title, and the one it is over
     this.seen = {}; // agent -> its status at the last look
     this.allAt = 0;
     this.activeAt = 0;
@@ -260,25 +262,26 @@ export default class Projects extends View {
   }
 
   // Lets a held space be dropped on this one, taking its place. Spaces stay on their machine.
-  dropTarget(t, s, el) {
-    const list = spaces(), from = list.find((k) => k.id === this.drag?.from);
-    const target = Boolean(from) && from.id !== s.id && this.drag.over === s.id;
+  dropTarget(t, s, held, el) {
+    const over = this.drag?.over === s.id;
     return el.relative().id(`block-${s.id}`)
-      .when(from?.id === s.id && this.drag.over !== s.id, (el) => el.opacity(0.5))
-      .when(target, (el) => el.child(div().absolute().left(0).right(0).h(2).bg(t.accent)
-        .when(from?.index < s.index, (line) => line.bottom(0)).when(from?.index > s.index, (line) => line.top(0))))
+      .when(held?.id === s.id && !over, (el) => el.opacity(0.5))
+      .when(Boolean(held) && held.id !== s.id && over, (el) => el.child(div().absolute().left(0).right(0).h(2).bg(t.accent)
+        .when(held.index < s.index, (line) => line.bottom(0)).when(held.index > s.index, (line) => line.top(0))))
       .on_mouse_move((e, cx) => {
         if (!this.drag) return;
-        const held = e.pressed_button === "left"; // else it was let go outside the sidebar
-        const over = from?.machine === s.machine ? s.id : null;
-        if (held && this.drag.over === over) return;
-        this.drag = held ? { ...this.drag, over } : null;
+        const down = e.pressed_button === "left"; // else it was let go outside the sidebar
+        const over = this.drag.machine === s.machine ? s.id : null;
+        if (down && this.drag.over === over) return;
+        this.drag = down ? { ...this.drag, over } : null;
         cx.notify();
       })
       .on_mouse_up("left", (_e, cx) => {
-        if (target) run("space.move", { id: from.id, index: s.index });
+        // Read the drag now: a quick release can come before the last move is drawn.
+        const { from, machine } = this.drag ?? {};
         this.drag = null;
         cx.notify();
+        if (from && from !== s.id && machine === s.machine) run("space.move", { id: from, index: s.index });
       });
   }
 
@@ -299,7 +302,7 @@ export default class Projects extends View {
       .when(s.active && (folded || !mine.some((a) => a.focused)), (el) => el.bg(t.selected)).hover((el) => el.bg(t.hover))
       .on_hover((on, cx) => this.hover(id, on, cx))
       .on_click(() => run("space.select", { id: s.id }))
-      .on_mouse_down("left", () => { this.drag = { from: s.id, over: s.id }; })
+      .on_mouse_down("left", () => { this.drag = { from: s.id, machine: s.machine, over: s.id }; })
       .on_mouse_down("right", () => openOverlay({ mod: "menu", kind: "popup", width: 200, height: 260, props: { tab: "space", target: { id: s.id } } }))
       .child(this.avatar(s, tint))
       .child(div().id(`name-${s.id}`).flex_1().min_w(0).truncate()
@@ -348,6 +351,8 @@ export default class Projects extends View {
   render() {
     const t = theme(), list = spaces(), colors = this.colors();
     if (narrow()) return this.rail(t, list, colors);
+    bindings = keys();
+    const held = list.find((s) => s.id === this.drag?.from);
     const all = terminals(), every = agents(), listed = new Set(every.map((a) => a.address));
     const of = new Map(list.map((s) => [s.id, every.filter((a) => a.space === s.id)
       .sort((x, y) => y.pinned - x.pinned || (RANK[y.status] ?? 0) - (RANK[x.status] ?? 0) || (y.since ?? 0) - (x.since ?? 0))]));
@@ -355,7 +360,7 @@ export default class Projects extends View {
     const names = [null, ...new Set([...machines().map((m) => m.name), ...list.map((s) => s.machine)].filter(Boolean))];
     const rows = names.flatMap((name) => {
       const mine = list.filter((s) => (s.machine ?? null) === name);
-      return [...(name ? [this.machine(t, name)] : []), ...(this.closed.has(name) ? [] : mine.map((s) => this.dropTarget(t, s, this.space(t, s, of.get(s.id), all, listed, colors))))];
+      return [...(name ? [this.machine(t, name)] : []), ...(this.closed.has(name) ? [] : mine.map((s) => this.dropTarget(t, s, held, this.space(t, s, of.get(s.id), all, listed, colors))))];
     });
     return v_flex().size_full().min_h(0).bg(t.chrome).text_size(13)
       .child(h_flex().h(34).px(10).gap(4).flex_none().items_center()
