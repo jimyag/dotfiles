@@ -26,3 +26,4 @@ tasks:
       - bash scripts/test-starship.sh
       - bash scripts/test-terminal-tools.sh
       - bash scripts/test-gwl.sh
+      - python3 -B scripts/test_herdr_worktree.py

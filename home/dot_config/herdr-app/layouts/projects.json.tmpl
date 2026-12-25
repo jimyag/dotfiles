@@ -1,0 +1,16 @@
+{{- /* main-notifications with one projects list in the sidebar, and headers and panels that follow each agent's worktree. */ -}}
+{{- $layout := include ".chezmoitemplates/herdr/main-notifications.json" | fromJson -}}
+{{- $sidebar := index $layout.children 0 -}}
+{{- $_ := set $sidebar "size" (dict "px" 320) -}}
+{{- $projects := dict "id" "projects" "type" "block" "content" (dict "mod" "worktree-side") -}}
+{{- $_ := set $sidebar "children" (list (index $sidebar.children 0) $projects (index $sidebar.children 2)) -}}
+{{- $work := index $layout.children 1 -}}
+{{- $body := index $work.children 1 -}}
+{{- $_ := set (index $body.children 0).content.pane.header.content "mod" "worktree-pane" -}}
+{{- range (index (index $body.children 1).children 0).children -}}
+{{- $_ := set .content "mod" (printf "worktree-%s" .content.mod) -}}
+{{- end -}}
+{{- if not (stat (joinPath .chezmoi.destDir ".config/herdr-app/mods/desktop-notifications/mod.json")) -}}
+{{- $_ := set $work "children" (initial $work.children) -}}
+{{- end -}}
+{{ $layout | toPrettyJson }}

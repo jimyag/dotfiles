@@ -9,6 +9,7 @@
 .config/herdr-app
 {{ end }}
 {{ if eq .chezmoi.os "linux" }}
+.local/share/herdr-worktree-vscode
 .agents
 .gemini
 .comet.json

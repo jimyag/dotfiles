@@ -1,0 +1,18 @@
+{{- if eq .chezmoi.os "darwin" -}}
+#!/bin/bash
+# Packs and installs the VS Code extension that shows a worktree's changes for Herdr.
+# package.json {{ include "dot_local/share/herdr-worktree-vscode/package.json" | sha256sum }}
+# extension.js {{ include "dot_local/share/herdr-worktree-vscode/extension.js" | sha256sum }}
+set -euo pipefail
+
+if ! command -v code >/dev/null 2>&1 || ! command -v npx >/dev/null 2>&1; then
+  echo "code or npx not available; skipping the Herdr Worktree extension." >&2
+  exit 0
+fi
+
+out="$HOME/.cache/herdr-worktree/herdr-worktree.vsix"
+mkdir -p "$(dirname "$out")"
+cd "$HOME/.local/share/herdr-worktree-vscode"
+npx --yes @vscode/vsce@3 package --no-dependencies --skip-license --allow-missing-repository --out "$out"
+code --install-extension "$out" --force
+{{- end -}}

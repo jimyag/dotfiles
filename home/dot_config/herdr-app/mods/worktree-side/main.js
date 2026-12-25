@@ -1,0 +1,266 @@
+// Projects: every space with its agents under it. A row's second line is where the
+// agent works now. That is not always its terminal's folder: an agent told to switch
+// worktrees stays in the folder it started in, so resolve.py reads its session log.
+
+import { View, div, svg, image } from "gpui-kit";
+import { v_flex, h_flex } from "gpui-base";
+import { agents, terminals, panes, spaces, machines, run, exec, notify, appHome, checking, theme, shared, setShared, setAgentOrder, openOverlay, window, layout } from "herdr";
+
+const RANK = { blocked: 4, done: 3, working: 2, idle: 1 };
+const RESTING = 12 * 3600000; // idle this long folds away
+const ACTIVE_EVERY = 10000, ALL_EVERY = 60000;
+const PALETTE = ["ansi6", "ansi3", "ansi4", "ansi5", "ansi2", "ansi1"];
+// The same avatar colors as the shipped mods that draw spaces.
+const MARK = { ansi6: "#22a99a", ansi3: "#e3814f", ansi4: "#5b8def", ansi5: "#8b7cf6", ansi2: "#3fae6a", ansi1: "#d9649a" };
+
+const INDENT = 20; // sessions sit under their project's name, not under its avatar
+
+const base = (path) => path.replace(/\/+$/, "").split("/").pop();
+const chrome = (name) => svg(`mods/workspace-chrome/${name}.svg`).flex_none();
+
+function find(node, id) {
+  if (node?.id === id) return node;
+  for (const child of node?.children ?? []) {
+    const found = find(child, id);
+    if (found) return found;
+  }
+  return null;
+}
+const narrow = () => (find(layout(), "sidebar")?.size?.px ?? Infinity) < 160;
+
+function stored(key) {
+  try { return new Set(JSON.parse(localStorage.getItem(key) ?? "[]")); } catch { return new Set(); }
+}
+
+function duration(ms) {
+  const m = Math.floor(ms / 60000);
+  if (m < 1) return "<1m";
+  if (m < 60) return `${m}m`;
+  const h = Math.floor(m / 60);
+  return h < 24 ? `${h}h` : `${Math.floor(h / 24)}d`;
+}
+
+// A tab's own name, else the agent's live title without its status mark or the
+// " | folder" Codex appends.
+function title(a) {
+  const tab = spaces().flatMap((s) => s.tabs).find((t) => t.id === a.tab);
+  if (tab?.named && tab.name !== a.program.name) return tab.name;
+  const live = (a.title ?? "").replace(/^(?:\[ [!.] \] |[^\p{L}\p{N}\p{Ps}\p{Pi}])+/u, "").replace(/ \| [^|]+$/, "").trim();
+  return live || a.program.name;
+}
+
+function icon(p, size, color) {
+  if (!p?.icon) return chrome("terminal").size(size).text_color(color);
+  return p.tint ? svg(p.icon).size(size).flex_none().text_color(color) : image(p.icon).w(size).h(size).flex_none();
+}
+
+export default class Projects extends View {
+  init(_props, cx) {
+    this.unfolded = stored("unfolded"); // spaces showing their resting agents
+    this.closed = stored("closed"); // machines folded away
+    this.seen = {}; // agent -> its status at the last look
+    this.allAt = 0;
+    this.activeAt = 0;
+    if (checking()) return;
+    cx.timer.every(1000, (cx) => this.look(cx));
+  }
+
+  toggle(name, id, cx) {
+    const set = this[name];
+    if (!set.delete(id)) set.add(id);
+    localStorage.setItem(name, JSON.stringify([...set]));
+    cx.notify();
+  }
+
+  // Looks again at agents whose turn just started or ended, at working ones every
+  // 10 seconds, and at everyone each minute while the window is in front.
+  look(cx) {
+    if (this.busy || !window()?.visible) return;
+    const now = Date.now(), list = agents().filter((a) => !a.address.includes("/"));
+    const due = new Set(list.filter((a) => this.seen[a.address] !== a.status).map((a) => a.address));
+    if (now - this.activeAt > ACTIVE_EVERY) {
+      this.activeAt = now;
+      for (const a of list) if (a.status === "working") due.add(a.address);
+    }
+    if (window().active && now - this.allAt > ALL_EVERY) {
+      this.allAt = now;
+      for (const a of list) due.add(a.address);
+    }
+    this.seen = Object.fromEntries(list.map((a) => [a.address, a.status]));
+    if (!due.size) return;
+    this.busy = true;
+    cx.spawn(async () => {
+      try {
+        const r = await exec("python3", ["-I", `${appHome()}/mods/worktree-side/resolve.py`, ...due]);
+        if (r.code !== 0) throw new Error(r.stderr);
+        const kept = shared("worktrees") ?? {}, live = new Set(agents().map((a) => a.address));
+        const next = Object.fromEntries(Object.entries({ ...kept, ...JSON.parse(r.stdout) }).filter(([k]) => live.has(k)));
+        if (JSON.stringify(next) !== JSON.stringify(kept)) setShared("worktrees", next);
+      } catch (e) {
+        console.log(`worktree-side: ${e.message ?? e}`);
+      } finally {
+        this.busy = false;
+      }
+    });
+  }
+
+  openChanges(path, cx) {
+    cx.spawn(async () => {
+      try {
+        const r = await exec("python3", ["-I", `${appHome()}/mods/worktree-side/resolve.py`, "--open", path]);
+        if (r.code !== 0) throw new Error(r.stderr.trim());
+      } catch (e) {
+        notify({ title: "没能打开 VS Code", body: String(e.message ?? e), level: "error" });
+      }
+    });
+  }
+
+  colors() {
+    const kept = { ...(shared("space.colors") ?? {}) };
+    let changed = false;
+    for (const s of spaces()) {
+      if (kept[s.id] || s.name === "~") continue;
+      const uses = (c) => Object.values(kept).filter((v) => v === c).length;
+      kept[s.id] = PALETTE.reduce((best, c) => (uses(c) < uses(best) ? c : best));
+      changed = true;
+    }
+    if (changed) setShared("space.colors", kept);
+    return kept;
+  }
+
+  avatar(t, s, colors) {
+    const c = colors[s.id] ?? "ansi6";
+    return h_flex().size(18).flex_none().rounded(5).items_center().justify_center().bg(s.name === "~" ? t.dim : c.startsWith("#") ? c : MARK[c] ?? t[c])
+      .text_size(10.5).font_bold().text_color("#ffffff").child([...s.name][0]?.toUpperCase() ?? "?");
+  }
+
+  status(t, status) {
+    if (status === "working") return chrome("spinner").size(12).text_color(t.working).spin(900);
+    if (status === "blocked" || status === "done") return div().size(7).mx(2.5).flex_none().rounded(4).bg(t[status]);
+    return div().size(7).mx(2.5).flex_none().rounded(4).border(1.5).border_color(t.idle ?? t.dim);
+  }
+
+  // Where the agent works: a linked worktree by name, else its checkout's branch.
+  place(t, a, w) {
+    const line = h_flex().flex_1().min_w(0).gap(7).items_center().text_size(11.5).text_color(t.dim);
+    const plain = (text) => line.child(div().min_w(0).truncate().child(text));
+    if (a.address.includes("/")) return plain("远程机器，未识别");
+    if (!w) return plain("…");
+    if (w.repo === false) return plain(base(panes().find((p) => p.pane === a.pane)?.cwd ?? "") || "~");
+    if (!w.known) return plain("未识别");
+    // The name comes first and shrinks last; what else there is to know waits in the tooltip.
+    const more = [w.path, `对比 ${w.base}`, w.new > 0 && `${w.new} 个新文件未跟踪`, w.others?.length > 0 && `还用过 ${w.others.join("、")}`].filter(Boolean).join("\n");
+    return line.id(`place-${a.address}`).tooltip(more)
+      .when(w.linked, (el) => el.child(h_flex().flex_initial().min_w(0).gap(4).items_center().text_color(t.ansi5)
+        .child(chrome("git-branch").size(12)).child(div().min_w(0).truncate().child(base(w.path)))))
+      .when(!w.linked, (el) => el.child(div().min_w(0).truncate().child(`主目录 ${w.branch || "(detached)"}`)))
+      .when(Boolean(w.other_repo), (el) => el.child(div().flex_initial().min_w(0).truncate().child(w.other_repo)))
+      .when(w.added > 0, (el) => el.child(div().flex_none().text_color(t.ansi2).child(`+${w.added}`)))
+      .when(w.removed > 0, (el) => el.child(div().flex_none().text_color(t.ansi1).child(`−${w.removed}`)));
+  }
+
+  small(t, id, path, tip, action) {
+    return div().id(id).flex_none().p(2).rounded(4).text_color(t.dim).cursor_pointer().tooltip(tip)
+      .hover((s) => s.bg(t.hover).text_color(t.foreground))
+      .on_click((_e, cx) => { cx.stop_propagation(); action(cx); })
+      .child(svg(path).size(14));
+  }
+
+  agentRow(t, a) {
+    const w = (shared("worktrees") ?? {})[a.address], hovered = this.hovered === a.address;
+    const quiet = a.status === "idle" && !a.focused;
+    return h_flex().id(`agent-${a.address}`).ml(INDENT).pl(8).pr(6).py(4).gap(8).items_start().flex_none().rounded(8).cursor_pointer()
+      .when(a.focused, (el) => el.bg(t.selected)).hover((s) => s.bg(a.focused ? t.selected : t.hover))
+      .on_hover((on, cx) => {
+        if (on) this.hovered = a.address;
+        else if (hovered || this.hovered === a.address) this.hovered = null;
+        cx.notify();
+      })
+      .on_click(() => run("pane.focus", { pane: a.pane }))
+      .child(div().pt(1).flex_none().child(icon(a.program, 15, t.foreground)))
+      .child(v_flex().flex_1().min_w(0).gap(1)
+        .child(h_flex().h(19).gap(7).items_center()
+          .child(div().flex_1().min_w(0).truncate().text_color(quiet ? t.muted : t.foreground).child(title(a)))
+          .when(a.pinned || hovered, (el) => el.child(this.small(t, `pin-${a.address}`, `mods/workspace-chrome/${a.pinned && hovered ? "pin-off" : "pin"}.svg`, a.pinned ? "取消置顶" : "置顶",
+            () => run("terminal.pin", { terminal: a.address, pinned: !a.pinned }))))
+          .when(a.status === "blocked", (el) => el.child(div().flex_none().text_size(11).text_color(t.blocked).child("等你")))
+          .when(a.since !== null, (el) => el.child(div().flex_none().text_size(11).text_color(t.dim).child(duration(Date.now() - a.since))))
+          .child(this.status(t, a.status)))
+        .child(h_flex().h(18).gap(7).items_center()
+          .child(this.place(t, a, w))
+          .when(Boolean(w?.known && w.path) && (hovered || a.focused), (el) => el.child(
+            this.small(t, `code-${a.address}`, "mods/worktree-side/vscode.svg", `在 VS Code 中看 ${base(w.path)} 的改动`, (cx) => this.openChanges(w.path, cx))))));
+  }
+
+  // Live helpers an agent started; ones with their own pane have their own row.
+  helpers(t, a, all, listed) {
+    return all.filter((k) => k.parent === a.address && k.state === "live" && !listed.has(k.address)).flatMap((k) => [
+      h_flex().id(`helper-${k.address}`).h(24).flex_none().ml(INDENT).pl(31).pr(6).gap(7).items_center().rounded(7).text_size(12).text_color(t.muted)
+        .cursor_pointer().hover((s) => s.bg(t.hover)).on_click(() => run("terminal.peek", { terminal: k.address }))
+        .child(icon(k.program, 13, t.muted))
+        .child(div().flex_1().min_w(0).truncate().child(k.name || k.template || k.program?.name || k.address))
+        .child(this.status(t, k.status === "error" ? "blocked" : k.status === "done" ? "idle" : k.status)),
+      ...this.helpers(t, k, all, listed),
+    ]);
+  }
+
+  space(t, s, mine, all, listed, colors) {
+    const now = Date.now(), open = this.unfolded.has(s.id);
+    const resting = mine.filter((a) => a.status === "idle" && !a.focused && !a.pinned && a.since !== null && now - a.since > RESTING);
+    const shown = open ? mine : mine.filter((a) => !resting.includes(a));
+    const id = `space-${s.id}`, hovered = this.hovered === id, card = mine.length > 0;
+    const rows = [
+      h_flex().id(id).px(6).h(card ? 30 : 26).flex_none().gap(8).items_center().rounded(8).cursor_pointer()
+        .when(s.active && !mine.some((a) => a.focused), (el) => el.bg(t.selected)).hover((el) => el.bg(t.hover))
+        .on_hover((on, cx) => { if (on) this.hovered = id; else if (this.hovered === id) this.hovered = null; cx.notify(); })
+        .on_click(() => run("space.select", { id: s.id }))
+        .on_mouse_down("right", () => openOverlay({ mod: "menu", kind: "popup", width: 200, height: 260, props: { tab: "space", target: { id: s.id } } }))
+        .child(this.avatar(t, s, colors))
+        .child(div().flex_1().min_w(0).truncate().text_color(card || s.active ? t.foreground : t.muted).when(card, (el) => el.font_semibold()).child(`${s.index}. ${s.name}`))
+        .when(hovered, (el) => el.child(this.small(t, `new-${s.id}`, "mods/workspace-chrome/plus.svg", "新标签页", () => run("tab.new", { space: s.id })))),
+      ...shown.flatMap((a) => [this.agentRow(t, a), ...this.helpers(t, a, all, listed)]),
+      ...(resting.length ? [h_flex().id(`rest-${s.id}`).h(24).flex_none().ml(INDENT).pl(31).pr(6).gap(5).items_center().rounded(7).text_size(11.5).text_color(t.dim).cursor_pointer()
+        .hover((el) => el.text_color(t.foreground)).on_click((_e, cx) => this.toggle("unfolded", s.id, cx))
+        .child(open ? "收起空闲会话" : `${resting.length} 个空闲会话`).child(chrome(`chevron-${open ? "down" : "right"}`).size(11))] : []),
+    ];
+    return card
+      ? v_flex().flex_none().my(4).p(4).gap(1).rounded(10).border(1).border_color(t.border).bg(t.background).children(rows)
+      : v_flex().flex_none().px(5).children(rows);
+  }
+
+  machine(t, name) {
+    const ready = machines().find((m) => m.name === name)?.layout === "ready", folded = this.closed.has(name);
+    return h_flex().id(`machine-${name}`).mt(10).px(8).h(26).flex_none().gap(7).items_center().rounded(7).text_size(11.5).text_color(t.dim).cursor_pointer()
+      .hover((s) => s.bg(t.hover)).on_click((_e, cx) => this.toggle("closed", name, cx))
+      .child(chrome("server").size(13)).child(div().flex_1().min_w(0).truncate().child(name))
+      .when(!ready, (el) => el.child("未连接")).child(chrome(`chevron-${folded ? "right" : "down"}`).size(11));
+  }
+
+  rail(t, list, colors) {
+    return v_flex().id("rail").size_full().pt(6).gap(4).items_center().bg(t.chrome).overflow_y_scroll().children(list.map((s) =>
+      h_flex().id(`rail-${s.id}`).relative().size(30).flex_none().rounded(7).items_center().justify_center().cursor_pointer().tooltip(`${s.index}. ${s.name}`)
+        .when(s.active, (el) => el.bg(t.selected)).hover((el) => el.bg(t.hover)).on_click(() => run("space.select", { id: s.id }))
+        .child(this.avatar(t, s, colors))
+        .when(s.status === "blocked" || s.status === "done" || s.status === "working", (el) => el.child(div().absolute().right(2).top(2).size(7).rounded(4).bg(t[s.status])))));
+  }
+
+  render() {
+    const t = theme(), list = spaces(), colors = this.colors();
+    if (narrow()) return this.rail(t, list, colors);
+    const all = terminals(), every = agents(), listed = new Set(every.map((a) => a.address));
+    const of = new Map(list.map((s) => [s.id, every.filter((a) => a.space === s.id)
+      .sort((x, y) => y.pinned - x.pinned || (RANK[y.status] ?? 0) - (RANK[x.status] ?? 0) || (y.since ?? 0) - (x.since ?? 0))]));
+    setAgentOrder(list.flatMap((s) => of.get(s.id).map((a) => a.address)));
+    const names = [null, ...new Set([...machines().map((m) => m.name), ...list.map((s) => s.machine)].filter(Boolean))];
+    const rows = names.flatMap((name) => {
+      const mine = list.filter((s) => (s.machine ?? null) === name);
+      return [...(name ? [this.machine(t, name)] : []), ...(this.closed.has(name) ? [] : mine.map((s) => this.space(t, s, of.get(s.id), all, listed, colors)))];
+    });
+    return v_flex().size_full().min_h(0).bg(t.chrome).text_size(13)
+      .child(h_flex().h(34).px(10).gap(4).flex_none().items_center()
+        .child(h_flex().id("search").flex_1().h(28).px(9).gap(7).items_center().rounded(7).bg(t.hover).text_size(12.5).text_color(t.dim).cursor_pointer()
+          .hover((s) => s.text_color(t.foreground)).on_click(() => run("mod.open", { name: "task-picker" })).child(chrome("search").size(13)).child("搜索会话和项目"))
+        .child(this.small(t, "space-new", "mods/workspace-chrome/plus.svg", "新项目", () => run("space.new"))))
+      .child(v_flex().id("projects").flex_1().min_h(0).px(8).pb(12).overflow_y_scrollbar().children(rows));
+  }
+}
