@@ -57,6 +57,7 @@ function icon(p, size, color) {
 export default class Projects extends View {
   init(_props, cx) {
     this.unfolded = stored("unfolded"); // spaces showing their resting agents
+    this.folded = stored("folded"); // spaces showing only their title
     this.closed = stored("closed"); // machines folded away
     this.seen = {}; // agent -> its status at the last look
     this.allAt = 0;
@@ -209,17 +210,22 @@ export default class Projects extends View {
     const resting = mine.filter((a) => a.status === "idle" && !a.focused && !a.pinned && a.since !== null && now - a.since > RESTING);
     const shown = open ? mine : mine.filter((a) => !resting.includes(a));
     const id = `space-${s.id}`, hovered = this.hovered === id, card = mine.length > 0;
+    const folded = card && this.folded.has(s.id);
     const rows = [
       h_flex().id(id).px(6).h(card ? 30 : 26).flex_none().gap(8).items_center().rounded(8).cursor_pointer()
-        .when(s.active && !mine.some((a) => a.focused), (el) => el.bg(t.selected)).hover((el) => el.bg(t.hover))
+        .when(s.active && (folded || !mine.some((a) => a.focused)), (el) => el.bg(t.selected)).hover((el) => el.bg(t.hover))
         .on_hover((on, cx) => { if (on) this.hovered = id; else if (this.hovered === id) this.hovered = null; cx.notify(); })
         .on_click(() => run("space.select", { id: s.id }))
         .on_mouse_down("right", () => openOverlay({ mod: "menu", kind: "popup", width: 200, height: 260, props: { tab: "space", target: { id: s.id } } }))
         .child(this.avatar(t, s, colors))
         .child(div().flex_1().min_w(0).truncate().text_color(card || s.active ? t.foreground : t.muted).when(card, (el) => el.font_semibold()).child(`${s.index}. ${s.name}`))
-        .when(hovered, (el) => el.child(this.small(t, `new-${s.id}`, "mods/workspace-chrome/plus.svg", "新标签页", () => run("tab.new", { space: s.id })))),
-      ...shown.flatMap((a) => [this.agentRow(t, a), ...this.helpers(t, a, all, listed)]),
-      ...(resting.length ? [h_flex().id(`rest-${s.id}`).h(24).flex_none().ml(INDENT).pl(31).pr(6).gap(5).items_center().rounded(7).text_size(11.5).text_color(t.dim).cursor_pointer()
+        .when(hovered, (el) => el.child(this.small(t, `new-${s.id}`, "mods/workspace-chrome/plus.svg", "新标签页", () => run("tab.new", { space: s.id }))))
+        // Folded, the title still says how many sessions there are and whether one needs you.
+        .when(folded, (el) => el.child(div().flex_none().text_size(11.5).text_color(t.dim).child(`${mine.length} 个会话`)))
+        .when(folded && Boolean(s.status) && s.status !== "idle", (el) => el.child(this.status(t, s.status)))
+        .when(card, (el) => el.child(this.small(t, `fold-${s.id}`, `mods/workspace-chrome/chevron-${folded ? "right" : "down"}.svg`, folded ? "展开会话" : "折叠会话", (cx) => this.toggle("folded", s.id, cx)))),
+      ...(folded ? [] : shown.flatMap((a) => [this.agentRow(t, a), ...this.helpers(t, a, all, listed)])),
+      ...(resting.length && !folded ? [h_flex().id(`rest-${s.id}`).h(24).flex_none().ml(INDENT).pl(31).pr(6).gap(5).items_center().rounded(7).text_size(11.5).text_color(t.dim).cursor_pointer()
         .hover((el) => el.text_color(t.foreground)).on_click((_e, cx) => this.toggle("unfolded", s.id, cx))
         .child(open ? "收起空闲会话" : `${resting.length} 个空闲会话`).child(chrome(`chevron-${open ? "down" : "right"}`).size(11))] : []),
     ];
