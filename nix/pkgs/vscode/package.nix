@@ -1,4 +1,5 @@
 {
+  callPackage,
   vscode-with-extensions,
   vscode-fhs,
   vscode-extensions,
@@ -51,6 +52,7 @@ vscode-with-extensions.override {
       task.vscode-task
       tooltitudeteam.tooltitude
     ])
+    ++ [ (callPackage ./herdr-worktree.nix { }) ]
     # The release index has newer versions of these two language servers.
     ++ vscode-utils.extensionsFromVscodeMarketplace [
       {

@@ -7,6 +7,8 @@
 - 将 `./nix/modules/home` 加到 Home Manager 的 modules，可管理 Bash 入口、Git 忽略规则、Starship、通用 Shell 函数、cftunnel 和 kdebug-pod。用户和 home.stateVersion 由调用方指定。
 - `modules/home/files/command-keys.js` 是可选的 GNOME Shell 50 扩展源码。主机提供扩展元数据并释放 Super+C/V/A/S 后，可用这些组合键发送对应的 Ctrl 快捷键。常见独立终端和 VS Code 使用各自的原生键位。长按右 Ctrl 0.5 秒后移动鼠标选择半屏或四分之一屏，松开应用。
 
+- `pkgs/vscode/herdr-worktree/` 是 Herdr 的 VS Code 按钮所用扩展的源码，随 `vscode-workstation` 安装。Mac 由 Chezmoi 脚本打包安装同一份源码。
+
 公共配置源在 `modules/home/files/`。仓库里的 `home/` 保留兼容链接供 Mac 和其他现有环境使用。修改真实源文件，避免写穿链接。不要把私钥、密码或其他秘密放入 Nix 输入。
 
 dae 使用 daeuniverse 发布的 Linux x86_64 稳定版，版本和哈希固定在 `pkgs/dae.nix`。network 角色只安装命令。由具体主机选择服务方式并在 Store 外提供代理配置。

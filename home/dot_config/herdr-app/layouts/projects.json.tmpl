@@ -1,15 +1,7 @@
-{{- /* main-notifications with one projects list in the sidebar, headers that show each agent's worktree, and a VS Code button instead of the panels. */ -}}
-{{- $layout := include ".chezmoitemplates/herdr/main-notifications.json" | fromJson -}}
-{{- $sidebar := index $layout.children 0 -}}
-{{- $_ := set $sidebar "size" (dict "px" 320) -}}
-{{- $projects := dict "id" "projects" "type" "block" "content" (dict "mod" "worktree-side") -}}
-{{- $_ := set $sidebar "children" (list (index $sidebar.children 0) $projects (index $sidebar.children 2)) -}}
-{{- $work := index $layout.children 1 -}}
-{{- $body := index $work.children 1 -}}
-{{- $_ := set (index $body.children 0).content.pane.header.content "mod" "worktree-pane" -}}
-{{- $_ := set $body "children" (list (index $body.children 0)) -}}
-{{- $_ := set (index $work.children 0).content "props" (dict "vscode" true) -}}
+{{- /* One projects list in the sidebar, headers that show each agent's worktree, and a VS Code button instead of the panels. */ -}}
+{{- $layout := include ".chezmoitemplates/herdr/projects.json" | fromJson -}}
 {{- if not (stat (joinPath .chezmoi.destDir ".config/herdr-app/mods/desktop-notifications/mod.json")) -}}
+{{- $work := index $layout.children 1 -}}
 {{- $_ := set $work "children" (initial $work.children) -}}
 {{- end -}}
 {{ $layout | toPrettyJson }}

@@ -5,7 +5,6 @@
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { agents, terminals, panes, spaces, machines, run, exec, appHome, checking, theme, shared, setShared, setAgentOrder, openOverlay, window, layout, keys, settings } from "herdr";
-import { byUse, moves } from "./order.js";
 
 const RANK = { blocked: 4, done: 3, working: 2, idle: 1 };
 const RESTING = 12 * 3600000; // idle this long folds away
@@ -18,17 +17,20 @@ const SLIDE_SPEED = 40, SLIDE_REST = 700; // pixels a second; ms held at each en
 const INDENT = 20; // sessions sit under their project's name, not under its avatar
 const TEXT = 31; // from a session row's edge to its text, past the icon
 
-const MODIFIERS = ["ctrl", "alt", "shift", "cmd"]; // macOS order
-const KEYS = { cmd: "⌘", ctrl: "⌃", alt: "⌥", shift: "⇧", up: "↑", down: "↓", left: "←", right: "→" };
+const MODIFIERS = ["super", "ctrl", "alt", "shift", "cmd"]; // the order each system writes them
+const ARROWS = { up: "↑", down: "↓", left: "←", right: "→" };
+const MAC_KEYS = { cmd: "⌘", ctrl: "⌃", alt: "⌥", shift: "⇧", ...ARROWS };
+const PC_KEYS = { ctrl: "Ctrl", alt: "Alt", shift: "Shift", super: "Super", ...ARROWS };
 
 let bindings = []; // keys(), read once per render: it is slow, and every tooltip asks
 
-// The key bound to an action, as macOS writes it; null when keys.json binds none.
+// The key bound to an action, as this system writes it; null when keys.json binds none.
 function shortcut(action) {
   const bound = bindings.find((k) => k.section === "global" && k.action === action)?.keys;
   if (!bound) return null;
+  const mac = window()?.platform === "macos", names = mac ? MAC_KEYS : PC_KEYS;
   const parts = bound.split("-"), key = parts.pop();
-  return [...parts.sort((a, b) => MODIFIERS.indexOf(a) - MODIFIERS.indexOf(b)), key].map((part) => KEYS[part] ?? part.toUpperCase()).join("");
+  return [...parts.sort((a, b) => MODIFIERS.indexOf(a) - MODIFIERS.indexOf(b)), key].map((part) => names[part] ?? part.toUpperCase()).join(mac ? "" : "+");
 }
 
 // A tooltip: the text, then a line for each [action, what it does] that has a key.
@@ -75,6 +77,29 @@ function title(a) {
 function icon(p, size, color) {
   if (!p?.icon) return chrome("terminal").size(size).text_color(color);
   return p.tint ? svg(p.icon).size(size).flex_none().text_color(color) : image(p.icon).w(size).h(size).flex_none();
+}
+
+// These two stay in this file: where Home Manager links each file, Herdr refuses to
+// import a neighbour, as the link leads out of its folder.
+
+// Space ids, last used first (recent: ids in that order). Each machine keeps its own
+// places in the list, and spaces not used yet follow in the order they had.
+function byUse(spaces, recent) {
+  const rank = (s) => (recent.includes(s.id) ? recent.indexOf(s.id) : recent.length);
+  const sorted = [...spaces].sort((a, b) => rank(a) - rank(b));
+  return spaces.map((s) => sorted.splice(sorted.findIndex((k) => k.machine === s.machine), 1)[0].id);
+}
+
+// The space.move calls that turn one order into the other; each counts on those before it.
+function moves(from, to) {
+  const order = [...from], calls = [];
+  to.forEach((id, i) => {
+    if (order[i] === id) return;
+    order.splice(order.indexOf(id), 1);
+    order.splice(i, 0, id);
+    calls.push({ id, index: i + 1 });
+  });
+  return calls;
 }
 
 export default class Projects extends View {

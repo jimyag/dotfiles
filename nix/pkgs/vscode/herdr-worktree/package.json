@@ -1,0 +1,20 @@
+{
+  "name": "herdr-worktree",
+  "publisher": "jimyag",
+  "displayName": "Herdr Worktree",
+  "description": "Shows a worktree's changes in one diff view when Herdr asks for it.",
+  "version": "0.1.0",
+  "license": "MIT",
+  "repository": "https://github.com/jimyag/dotfiles",
+  "engines": { "vscode": "^1.90.0" },
+  "extensionKind": ["ui"],
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "extensionDependencies": ["vscode.git"],
+  "contributes": {
+    "commands": [
+      { "command": "herdrWorktree.showChanges", "title": "Show Worktree Changes", "category": "Herdr" },
+      { "command": "herdrWorktree.chooseBase", "title": "Choose Base Branch", "category": "Herdr" }
+    ]
+  }
+}
