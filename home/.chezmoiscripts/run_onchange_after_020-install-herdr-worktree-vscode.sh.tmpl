@@ -13,6 +13,6 @@ fi
 out="$HOME/.cache/herdr-worktree/herdr-worktree.vsix"
 mkdir -p "$(dirname "$out")"
 cd "$HOME/.local/share/herdr-worktree-vscode"
-npx --yes @vscode/vsce@3 package --no-dependencies --skip-license --allow-missing-repository --out "$out"
+npx --yes @vscode/vsce@3 package --no-dependencies --skip-license --out "$out"
 code --install-extension "$out" --force
 {{- end -}}

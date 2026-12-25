@@ -198,18 +198,13 @@ def base_of(top):
             return chosen, commit
     head = git(top, "symbolic-ref", "--short", "refs/remotes/origin/HEAD")
     names = [head.split("/", 1)[1]] if head else ["main", "master"]
-    if branch in names:
-        return "HEAD", git(top, "rev-parse", "HEAD")
-    best = None
-    for name in names:
-        for ref in (f"upstream/{name}", f"origin/{name}", name):
-            ahead = git(top, "rev-list", "--count", f"{ref}..HEAD", "--")
-            if ahead is not None and (best is None or int(ahead) < best[0]):
-                best = (int(ahead), ref)
-    if best:
-        commit = git(top, "merge-base", "HEAD", best[1])
+    if branch not in names:
+        refs = [ref for name in names for ref in (f"upstream/{name}", f"origin/{name}", name)]
+        ahead = {ref: int(n) for ref in refs if (n := git(top, "rev-list", "--count", f"{ref}..HEAD", "--"))}
+        nearest = min(ahead, key=ahead.get, default=None)
+        commit = nearest and git(top, "merge-base", "HEAD", nearest)
         if commit:
-            return best[1], commit
+            return nearest, commit
     return "HEAD", git(top, "rev-parse", "HEAD")
 
 
@@ -232,21 +227,18 @@ def resolve(address):
     if not start:
         return {"known": True, "repo": False}
     app = (t.get("status") or {}).get("app") or ""
-    kind = "claude" if app.startswith("claude") else "codex" if app == "codex" else None
-    out = {"known": False, "repo": True}
-    log = None
-    try:
-        if kind == "claude":
-            log = claude_log(t["foreground"]["pid"])
-        elif kind == "codex":
-            log = codex_log(cwd, t.get("title") or "")
-    except (OSError, KeyError, TypeError, ValueError, sqlite3.Error) as e:
-        out["why"] = f"{type(e).__name__}: {e}"
+    if app.startswith("claude"):
+        log, place_of = claude_log(t["foreground"]["pid"]), claude_place
+    elif app == "codex":
+        log, place_of = codex_log(cwd, t.get("title") or ""), codex_place
+    else:
+        return {"known": False}
     if not log or not os.path.exists(log):
-        return out
-    current, others = settle(calls(log, codex_place if kind == "codex" else claude_place, start, trees), start)
-    return {**out, "known": True, "linked": current != main_of(start), "others": [os.path.basename(o) for o in others],
-            "other_repo": None if main_of(current) == main_of(start) else os.path.basename(main_of(current)), **describe(current)}
+        return {"known": False}
+    current, others = settle(calls(log, place_of, start, trees), start)
+    home, repo = main_of(start), main_of(current)
+    return {"known": True, "linked": current != home, "others": [os.path.basename(o) for o in others],
+            "other_repo": None if repo == home else os.path.basename(repo), **describe(current)}
 
 
 @lru_cache(None)

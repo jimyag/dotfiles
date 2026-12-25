@@ -15,6 +15,7 @@ const MARK = { ansi6: "#22a99a", ansi3: "#e3814f", ansi4: "#5b8def", ansi5: "#8b
 
 const SLIDE_SPEED = 40, SLIDE_REST = 700; // pixels a second; ms held at each end
 const INDENT = 20; // sessions sit under their project's name, not under its avatar
+const TEXT = 31; // from a session row's edge to its text, past the icon
 
 const MODIFIERS = ["ctrl", "alt", "shift", "cmd"]; // macOS order
 const KEYS = { cmd: "⌘", ctrl: "⌃", alt: "⌥", shift: "⇧", up: "↑", down: "↓", left: "←", right: "→" };
@@ -27,10 +28,15 @@ function shortcut(action) {
   return [...parts.sort((a, b) => MODIFIERS.indexOf(a) - MODIFIERS.indexOf(b)), key].map((part) => KEYS[part] ?? part.toUpperCase()).join("");
 }
 
-const hint = (...pairs) => pairs.map(([action, text]) => [shortcut(action), text]).filter(([key]) => key).map(([key, text]) => `${key} ${text}`).join("\n");
+// A tooltip: the text, then a line for each [action, what it does] that has a key.
+const withKeys = (text, ...pairs) => [text, ...pairs.map(([action, does]) => [shortcut(action), does]).filter(([key]) => key).map((pair) => pair.join(" "))].join("\n");
 
 const base = (path) => path.replace(/\/+$/, "").split("/").pop();
 const chrome = (name) => svg(`mods/workspace-chrome/${name}.svg`).flex_none();
+const chevron = (open) => `chevron-${open ? "down" : "right"}`;
+const fill = (text) => div().flex_1().min_w(0).truncate().child(text); // takes the room left, cut short
+const note = (text, color) => div().flex_none().text_color(color).child(text); // keeps its width
+const subRow = (id) => h_flex().id(id).h(24).flex_none().ml(INDENT).pl(TEXT).pr(6).items_center().rounded(7).cursor_pointer();
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -133,13 +139,13 @@ export default class Projects extends View {
     return kept;
   }
 
-  color(t, s, colors) {
+  tint(t, s, colors) {
     const c = colors[s.id] ?? "ansi6";
     return s.name === "~" ? t.dim : c.startsWith("#") ? c : MARK[c] ?? t[c];
   }
 
-  avatar(t, s, colors) {
-    return h_flex().size(18).flex_none().rounded(5).items_center().justify_center().bg(this.color(t, s, colors))
+  avatar(s, tint) {
+    return h_flex().size(18).flex_none().rounded(5).items_center().justify_center().bg(tint)
       .text_size(10.5).font_bold().text_color("#ffffff").child([...s.name][0]?.toUpperCase() ?? "?");
   }
 
@@ -160,15 +166,17 @@ export default class Projects extends View {
       .child(h_flex().relative().left(-x).flex_none().whitespace_nowrap().on_size_change(measure("text")).child(el));
   }
 
+  hover(id, on, cx) {
+    if (on) this.hovered = id;
+    else if (this.hovered === id) this.hovered = null;
+    cx.notify();
+  }
+
   hoverAgent(address, on, cx) {
-    if (!on) {
-      if (this.hovered === address) this.hovered = null;
-      return cx.notify();
-    }
-    this.hovered = address;
+    this.hover(address, on, cx);
+    if (!on) return;
     this.hoveredAt = Date.now();
     this.widths = {};
-    cx.notify();
     this.sliding?.cancel();
     this.sliding = cx.timer.every(40, (cx) => {
       if (this.hovered !== address) return this.sliding.cancel();
@@ -191,20 +199,20 @@ export default class Projects extends View {
         .child(chrome("git-branch").size(12)).child(this.slide("tree", hovered, base(w.path)))))
       .when(!w.linked, (el) => el.child(this.slide("tree", hovered, `主目录 ${w.branch || "(detached)"}`)))
       .when(Boolean(w.other_repo), (el) => el.child(this.slide("repo", hovered, w.other_repo)))
-      .when(w.added > 0, (el) => el.child(div().flex_none().text_color(t.ansi2).child(`+${w.added}`)))
-      .when(w.removed > 0, (el) => el.child(div().flex_none().text_color(t.ansi1).child(`−${w.removed}`)));
+      .when(w.added > 0, (el) => el.child(note(`+${w.added}`, t.ansi2)))
+      .when(w.removed > 0, (el) => el.child(note(`−${w.removed}`, t.ansi1)));
   }
 
-  small(t, id, path, tip, action) {
+  small(t, id, name, tip, action) {
     return div().id(id).flex_none().p(2).rounded(4).text_color(t.dim).cursor_pointer().tooltip(tip)
       .hover((s) => s.bg(t.hover).text_color(t.foreground))
       .on_click((_e, cx) => { cx.stop_propagation(); action(cx); })
-      .child(svg(path).size(14));
+      .child(chrome(name).size(14));
   }
 
   agentRow(t, a) {
     const w = (shared("worktrees") ?? {})[a.address], hovered = this.hovered === a.address;
-    const quiet = a.status === "idle" && !a.focused;
+    const quiet = a.status === "idle" && !a.focused, name = title(a);
     return h_flex().id(`agent-${a.address}`).ml(INDENT).pl(8).pr(6).py(4).gap(8).items_start().flex_none().rounded(8).cursor_pointer()
       .when(a.focused, (el) => el.bg(t.selected)).hover((s) => s.bg(a.focused ? t.selected : t.hover))
       .on_hover((on, cx) => this.hoverAgent(a.address, on, cx))
@@ -213,11 +221,11 @@ export default class Projects extends View {
       .child(v_flex().flex_1().min_w(0).gap(1)
         .child(h_flex().h(19).gap(7).items_center()
           .child(div().id(`title-${a.address}`).flex_1().min_w(0).text_color(quiet ? t.muted : t.foreground)
-            .tooltip([title(a), hint(["agent.next", "下一个会话"], ["agent.prev", "上一个会话"])].filter(Boolean).join("\n")).child(this.slide("title", hovered, title(a))))
-          .when(a.pinned || hovered, (el) => el.child(this.small(t, `pin-${a.address}`, `mods/workspace-chrome/${a.pinned && hovered ? "pin-off" : "pin"}.svg`, a.pinned ? "取消置顶" : "置顶",
+            .tooltip(withKeys(name, ["agent.next", "下一个会话"], ["agent.prev", "上一个会话"])).child(this.slide("title", hovered, name)))
+          .when(a.pinned || hovered, (el) => el.child(this.small(t, `pin-${a.address}`, a.pinned && hovered ? "pin-off" : "pin", a.pinned ? "取消置顶" : "置顶",
             () => run("terminal.pin", { terminal: a.address, pinned: !a.pinned }))))
-          .when(a.status === "blocked", (el) => el.child(div().flex_none().text_size(11).text_color(t.blocked).child("等你")))
-          .when(a.since !== null, (el) => el.child(div().flex_none().text_size(11).text_color(t.dim).child(duration(Date.now() - a.since))))
+          .when(a.status === "blocked", (el) => el.child(note("等你", t.blocked).text_size(11)))
+          .when(a.since !== null, (el) => el.child(note(duration(Date.now() - a.since), t.dim).text_size(11)))
           .child(this.status(t, a.status)))
         .child(h_flex().h(18).gap(7).items_center()
           .child(this.place(t, a, w, hovered))));
@@ -226,67 +234,75 @@ export default class Projects extends View {
   // Live helpers an agent started; ones with their own pane have their own row.
   helpers(t, a, all, listed) {
     return all.filter((k) => k.parent === a.address && k.state === "live" && !listed.has(k.address)).flatMap((k) => [
-      h_flex().id(`helper-${k.address}`).h(24).flex_none().ml(INDENT).pl(31).pr(6).gap(7).items_center().rounded(7).text_size(12).text_color(t.muted)
-        .cursor_pointer().hover((s) => s.bg(t.hover)).on_click(() => run("terminal.peek", { terminal: k.address }))
+      subRow(`helper-${k.address}`).gap(7).text_size(12).text_color(t.muted)
+        .hover((s) => s.bg(t.hover)).on_click(() => run("terminal.peek", { terminal: k.address }))
         .child(icon(k.program, 13, t.muted))
-        .child(div().flex_1().min_w(0).truncate().child(k.name || k.template || k.program?.name || k.address))
+        .child(fill(k.name || k.template || k.program?.name || k.address))
         .child(this.status(t, k.status === "error" ? "blocked" : k.status === "done" ? "idle" : k.status)),
       ...this.helpers(t, k, all, listed),
     ]);
   }
 
+  // A project with sessions is a card; one without is a single quiet line.
   space(t, s, mine, all, listed, colors) {
+    const tint = this.tint(t, s, colors);
+    if (!mine.length) return v_flex().flex_none().pl(9).pr(5).child(this.spaceTitle(t, s, mine, false, tint));
+    const folded = this.folded.has(s.id);
+    return v_flex().relative().flex_none().my(4).p(4).pl(8).gap(1).rounded(10).border(1).border_color(t.border).bg(t.background)
+      .child(this.spaceTitle(t, s, mine, folded, tint))
+      .children(folded ? [] : this.sessions(t, s, mine, all, listed, tint))
+      .child(div().absolute().left(3).top(7).bottom(7).w(3).rounded(1.5).bg(tint));
+  }
+
+  spaceTitle(t, s, mine, folded, tint) {
+    const id = `space-${s.id}`, card = mine.length > 0;
+    return h_flex().id(id).px(6).h(card ? 30 : 26).flex_none().gap(8).items_center().rounded(8).cursor_pointer()
+      .when(s.active && (folded || !mine.some((a) => a.focused)), (el) => el.bg(t.selected)).hover((el) => el.bg(t.hover))
+      .on_hover((on, cx) => this.hover(id, on, cx))
+      .on_click(() => run("space.select", { id: s.id }))
+      .on_mouse_down("right", () => openOverlay({ mod: "menu", kind: "popup", width: 200, height: 260, props: { tab: "space", target: { id: s.id } } }))
+      .child(this.avatar(s, tint))
+      .child(div().id(`name-${s.id}`).flex_1().min_w(0).truncate()
+        .tooltip(withKeys(s.name, [`space.select:${s.index}`, "切换到这里"], ["space.next", "下一个项目"], ["space.prev", "上一个项目"]))
+        .text_color(card || s.active ? t.foreground : t.muted).when(card, (el) => el.font_semibold()).child(`${s.index}. ${s.name}`))
+      .when(this.hovered === id, (el) => el.child(this.small(t, `new-${s.id}`, "plus", "新标签页", () => run("tab.new", { space: s.id }))))
+      // Folded, the title still says how many sessions there are and whether one needs you.
+      .when(folded, (el) => el.child(note(`${mine.length} 个会话`, t.dim).text_size(11.5)))
+      .when(folded && Boolean(s.status) && s.status !== "idle", (el) => el.child(this.status(t, s.status)))
+      .when(card, (el) => el.child(this.small(t, `fold-${s.id}`, chevron(!folded), folded ? "展开会话" : "折叠会话", (cx) => this.toggle("folded", s.id, cx))));
+  }
+
+  sessions(t, s, mine, all, listed, tint) {
     const now = Date.now(), open = this.unfolded.has(s.id);
     const resting = mine.filter((a) => a.status === "idle" && !a.focused && !a.pinned && a.since !== null && now - a.since > RESTING);
     const shown = open ? mine : mine.filter((a) => !resting.includes(a));
-    const id = `space-${s.id}`, hovered = this.hovered === id, card = mine.length > 0;
-    const folded = card && this.folded.has(s.id);
-    const rows = [
-      h_flex().id(id).px(6).h(card ? 30 : 26).flex_none().gap(8).items_center().rounded(8).cursor_pointer()
-        .when(s.active && (folded || !mine.some((a) => a.focused)), (el) => el.bg(t.selected)).hover((el) => el.bg(t.hover))
-        .on_hover((on, cx) => { if (on) this.hovered = id; else if (this.hovered === id) this.hovered = null; cx.notify(); })
-        .on_click(() => run("space.select", { id: s.id }))
-        .on_mouse_down("right", () => openOverlay({ mod: "menu", kind: "popup", width: 200, height: 260, props: { tab: "space", target: { id: s.id } } }))
-        .child(this.avatar(t, s, colors))
-        .child(div().id(`name-${s.id}`).flex_1().min_w(0).truncate()
-          .tooltip([s.name, hint([`space.select:${s.index}`, "切换到这里"], ["space.next", "下一个项目"], ["space.prev", "上一个项目"])].filter(Boolean).join("\n"))
-          .text_color(card || s.active ? t.foreground : t.muted).when(card, (el) => el.font_semibold()).child(`${s.index}. ${s.name}`))
-        .when(hovered, (el) => el.child(this.small(t, `new-${s.id}`, "mods/workspace-chrome/plus.svg", "新标签页", () => run("tab.new", { space: s.id }))))
-        // Folded, the title still says how many sessions there are and whether one needs you.
-        .when(folded, (el) => el.child(div().flex_none().text_size(11.5).text_color(t.dim).child(`${mine.length} 个会话`)))
-        .when(folded && Boolean(s.status) && s.status !== "idle", (el) => el.child(this.status(t, s.status)))
-        .when(card, (el) => el.child(this.small(t, `fold-${s.id}`, `mods/workspace-chrome/chevron-${folded ? "right" : "down"}.svg`, folded ? "展开会话" : "折叠会话", (cx) => this.toggle("folded", s.id, cx)))),
-      ...(folded ? [] : shown.flatMap((a, i) => [
-        ...(i ? [div().h(2).rounded(1).flex_none().ml(INDENT + 31).mr(6).my(3).bg(this.color(t, s, colors)).opacity(0.6)] : []),
-        this.agentRow(t, a), ...this.helpers(t, a, all, listed)])),
-      ...(resting.length && !folded ? [h_flex().id(`rest-${s.id}`).h(24).flex_none().ml(INDENT).pl(31).pr(6).gap(5).items_center().rounded(7).text_size(11.5).text_color(t.dim).cursor_pointer()
-        .hover((el) => el.text_color(t.foreground)).on_click((_e, cx) => this.toggle("unfolded", s.id, cx))
-        .child(open ? "收起空闲会话" : `${resting.length} 个空闲会话`).child(chrome(`chevron-${open ? "down" : "right"}`).size(11))] : []),
-    ];
-    return card
-      ? v_flex().relative().flex_none().my(4).p(4).pl(8).gap(1).rounded(10).border(1).border_color(t.border).bg(t.background).children(rows)
-        .child(div().absolute().left(3).top(7).bottom(7).w(3).rounded(1.5).bg(this.color(t, s, colors)))
-      : v_flex().flex_none().pl(9).pr(5).children(rows);
+    const line = () => div().h(2).rounded(1).flex_none().ml(INDENT + TEXT).mr(6).my(3).bg(tint).opacity(0.6);
+    const rows = shown.flatMap((a, i) => [...(i ? [line()] : []), this.agentRow(t, a), ...this.helpers(t, a, all, listed)]);
+    if (!resting.length) return rows;
+    return [...rows, subRow(`rest-${s.id}`).gap(5).text_size(11.5).text_color(t.dim)
+      .hover((el) => el.text_color(t.foreground)).on_click((_e, cx) => this.toggle("unfolded", s.id, cx))
+      .child(open ? "收起空闲会话" : `${resting.length} 个空闲会话`).child(chrome(chevron(open)).size(11))];
   }
 
   machine(t, name) {
     const ready = machines().find((m) => m.name === name)?.layout === "ready", folded = this.closed.has(name);
+    const add = (cx) => {
+      if (folded) this.toggle("closed", name, cx);
+      run("space.new", { machine: name });
+    };
     return h_flex().id(`machine-${name}`).mt(10).px(8).h(26).flex_none().gap(7).items_center().rounded(7).text_size(11.5).text_color(t.dim).cursor_pointer()
       .hover((s) => s.bg(t.hover)).on_click((_e, cx) => this.toggle("closed", name, cx))
-      .child(chrome("server").size(13)).child(div().flex_1().min_w(0).truncate().child(name))
-      .when(!ready, (el) => el.child("未连接"))
-      .when(ready, (el) => el.child(this.small(t, `machine-new-${name}`, "mods/workspace-chrome/plus.svg", `在 ${name} 上新建项目`, (cx) => {
-        if (folded) this.toggle("closed", name, cx);
-        run("space.new", { machine: name });
-      }))).child(chrome(`chevron-${folded ? "right" : "down"}`).size(11));
+      .child(chrome("server").size(13)).child(fill(name))
+      .child(ready ? this.small(t, `machine-new-${name}`, "plus", `在 ${name} 上新建项目`, add) : "未连接")
+      .child(chrome(chevron(!folded)).size(11));
   }
 
   rail(t, list, colors) {
     return v_flex().id("rail").size_full().pt(6).gap(4).items_center().bg(t.chrome).overflow_y_scroll().children(list.map((s) =>
       h_flex().id(`rail-${s.id}`).relative().size(30).flex_none().rounded(7).items_center().justify_center().cursor_pointer().tooltip(`${s.index}. ${s.name}`)
         .when(s.active, (el) => el.bg(t.selected)).hover((el) => el.bg(t.hover)).on_click(() => run("space.select", { id: s.id }))
-        .child(this.avatar(t, s, colors))
-        .when(s.status === "blocked" || s.status === "done" || s.status === "working", (el) => el.child(div().absolute().right(2).top(2).size(7).rounded(4).bg(t[s.status])))));
+        .child(this.avatar(s, this.tint(t, s, colors)))
+        .when(["blocked", "done", "working"].includes(s.status), (el) => el.child(div().absolute().right(2).top(2).size(7).rounded(4).bg(t[s.status])))));
   }
 
   render() {
@@ -304,9 +320,9 @@ export default class Projects extends View {
     return v_flex().size_full().min_h(0).bg(t.chrome).text_size(13)
       .child(h_flex().h(34).px(10).gap(4).flex_none().items_center()
         .child(h_flex().id("search").flex_1().h(28).px(9).gap(7).items_center().rounded(7).bg(t.hover).text_size(12.5).text_color(t.dim).cursor_pointer()
-          .hover((s) => s.text_color(t.foreground)).on_click(() => run("mod.open", { name: "task-picker" })).child(chrome("search").size(13)).child(div().flex_1().min_w(0).truncate().child("搜索会话和项目"))
+          .hover((s) => s.text_color(t.foreground)).on_click(() => run("mod.open", { name: "task-picker" })).child(chrome("search").size(13)).child(fill("搜索会话和项目"))
           .children([shortcut("mod.open:task-picker")].filter(Boolean).map((key) => div().flex_none().text_size(11.5).child(key))))
-        .child(this.small(t, "space-new", "mods/workspace-chrome/plus.svg", "在本机新建项目", () => run("space.new", { machine: "" }))))
+        .child(this.small(t, "space-new", "plus", "在本机新建项目", () => run("space.new", { machine: "" }))))
       .child(v_flex().id("projects").flex_1().min_h(0).px(8).pb(12).overflow_y_scrollbar().children(rows));
   }
 }

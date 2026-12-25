@@ -8,7 +8,7 @@ const os = require("os");
 const path = require("path");
 const { execFile } = require("child_process");
 
-const REQUESTS = process.env.HERDR_WORKTREE_REQUESTS || path.join(os.homedir(), ".cache", "herdr-worktree", "requests");
+const REQUESTS = path.join(os.homedir(), ".cache", "herdr-worktree", "requests");
 const STALE = 5 * 60 * 1000;
 
 const git = (cwd, ...args) => new Promise((resolve, reject) =>
@@ -43,7 +43,7 @@ async function show(root, base, commit) {
   const list = await changed(root, commit);
   if (!list.length) {
     vscode.window.showInformationMessage(`${path.basename(root)}: no changes compared with ${base}.`);
-    return list;
+    return;
   }
   const api = await gitApi(root);
   const uri = (file) => vscode.Uri.file(path.join(root, file));
@@ -52,7 +52,6 @@ async function show(root, base, commit) {
     status === "A" ? undefined : api.toGitUri(uri(from), commit),
     status === "D" ? undefined : uri(to),
   ]));
-  return list;
 }
 
 async function take(context) {
