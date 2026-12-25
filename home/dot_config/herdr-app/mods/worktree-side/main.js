@@ -4,7 +4,7 @@
 
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { agents, terminals, panes, spaces, machines, run, exec, appHome, checking, theme, shared, setShared, setAgentOrder, openOverlay, window, layout, keys } from "herdr";
+import { agents, terminals, panes, spaces, machines, run, exec, appHome, checking, theme, shared, setShared, setAgentOrder, openOverlay, window, layout, keys, settings } from "herdr";
 
 const RANK = { blocked: 4, done: 3, working: 2, idle: 1 };
 const RESTING = 12 * 3600000; // idle this long folds away
@@ -13,6 +13,7 @@ const PALETTE = ["ansi6", "ansi3", "ansi4", "ansi5", "ansi2", "ansi1"];
 // The same avatar colors as the shipped mods that draw spaces.
 const MARK = { ansi6: "#22a99a", ansi3: "#e3814f", ansi4: "#5b8def", ansi5: "#8b7cf6", ansi2: "#3fae6a", ansi1: "#d9649a" };
 
+const SLIDE_SPEED = 40, SLIDE_REST = 700; // pixels a second; ms held at each end
 const INDENT = 20; // sessions sit under their project's name, not under its avatar
 
 const MODIFIERS = ["ctrl", "alt", "shift", "cmd"]; // macOS order
@@ -72,6 +73,7 @@ export default class Projects extends View {
     this.unfolded = stored("unfolded"); // spaces showing their resting agents
     this.folded = stored("folded"); // spaces showing only their title
     this.closed = stored("closed"); // machines folded away
+    this.widths = {}; // the hovered row's texts -> their width and the room they have
     this.seen = {}; // agent -> its status at the last look
     this.allAt = 0;
     this.activeAt = 0;
@@ -147,8 +149,35 @@ export default class Projects extends View {
     return div().size(7).mx(2.5).flex_none().rounded(4).border(1.5).border_color(t.idle ?? t.dim);
   }
 
+  // Text that doesn't fit: cut short at rest, sliding to its end and back under the pointer.
+  slide(key, sliding, el) {
+    if (!sliding) return div().min_w(0).truncate().child(el);
+    const w = this.widths[key] ??= {}, over = Math.max(0, (w.text ?? 0) - (w.box ?? Infinity));
+    const measure = (part) => (size, cx) => { w[part] = size.width / settings().zoom; cx.notify(); };
+    const moving = (over / SLIDE_SPEED) * 1000, at = (Date.now() - this.hoveredAt) % (moving + 2 * SLIDE_REST);
+    const x = over > 1 ? Math.min(over, Math.max(0, (at - SLIDE_REST) / 1000) * SLIDE_SPEED) : 0;
+    return h_flex().min_w(0).overflow_hidden().on_size_change(measure("box"))
+      .child(h_flex().relative().left(-x).flex_none().whitespace_nowrap().on_size_change(measure("text")).child(el));
+  }
+
+  hoverAgent(address, on, cx) {
+    if (!on) {
+      if (this.hovered === address) this.hovered = null;
+      return cx.notify();
+    }
+    this.hovered = address;
+    this.hoveredAt = Date.now();
+    this.widths = {};
+    cx.notify();
+    this.sliding?.cancel();
+    this.sliding = cx.timer.every(40, (cx) => {
+      if (this.hovered !== address) return this.sliding.cancel();
+      if (Object.values(this.widths).some((w) => w.text > w.box + 1)) cx.notify();
+    });
+  }
+
   // Where the agent works: a linked worktree by name, else its checkout's branch.
-  place(t, a, w) {
+  place(t, a, w, hovered) {
     const line = h_flex().flex_1().min_w(0).gap(7).items_center().text_size(11.5).text_color(t.dim);
     const plain = (text) => line.child(div().min_w(0).truncate().child(text));
     if (a.address.includes("/")) return plain("远程机器，未识别");
@@ -159,9 +188,9 @@ export default class Projects extends View {
     const more = [w.path, `对比 ${w.base}`, w.new > 0 && `${w.new} 个新文件未跟踪`, w.others?.length > 0 && `还用过 ${w.others.join("、")}`].filter(Boolean).join("\n");
     return line.id(`place-${a.address}`).tooltip(more)
       .when(w.linked, (el) => el.child(h_flex().flex_initial().min_w(0).gap(4).items_center().text_color(t.ansi5)
-        .child(chrome("git-branch").size(12)).child(div().min_w(0).truncate().child(base(w.path)))))
-      .when(!w.linked, (el) => el.child(div().min_w(0).truncate().child(`主目录 ${w.branch || "(detached)"}`)))
-      .when(Boolean(w.other_repo), (el) => el.child(div().flex_initial().min_w(0).truncate().child(w.other_repo)))
+        .child(chrome("git-branch").size(12)).child(this.slide("tree", hovered, base(w.path)))))
+      .when(!w.linked, (el) => el.child(this.slide("tree", hovered, `主目录 ${w.branch || "(detached)"}`)))
+      .when(Boolean(w.other_repo), (el) => el.child(this.slide("repo", hovered, w.other_repo)))
       .when(w.added > 0, (el) => el.child(div().flex_none().text_color(t.ansi2).child(`+${w.added}`)))
       .when(w.removed > 0, (el) => el.child(div().flex_none().text_color(t.ansi1).child(`−${w.removed}`)));
   }
@@ -178,24 +207,20 @@ export default class Projects extends View {
     const quiet = a.status === "idle" && !a.focused;
     return h_flex().id(`agent-${a.address}`).ml(INDENT).pl(8).pr(6).py(4).gap(8).items_start().flex_none().rounded(8).cursor_pointer()
       .when(a.focused, (el) => el.bg(t.selected)).hover((s) => s.bg(a.focused ? t.selected : t.hover))
-      .on_hover((on, cx) => {
-        if (on) this.hovered = a.address;
-        else if (hovered || this.hovered === a.address) this.hovered = null;
-        cx.notify();
-      })
+      .on_hover((on, cx) => this.hoverAgent(a.address, on, cx))
       .on_click(() => run("pane.focus", { pane: a.pane }))
       .child(div().pt(1).flex_none().child(icon(a.program, 15, t.foreground)))
       .child(v_flex().flex_1().min_w(0).gap(1)
         .child(h_flex().h(19).gap(7).items_center()
-          .child(div().id(`title-${a.address}`).flex_1().min_w(0).truncate().text_color(quiet ? t.muted : t.foreground)
-            .tooltip([title(a), hint(["agent.next", "下一个会话"], ["agent.prev", "上一个会话"])].filter(Boolean).join("\n")).child(title(a)))
+          .child(div().id(`title-${a.address}`).flex_1().min_w(0).text_color(quiet ? t.muted : t.foreground)
+            .tooltip([title(a), hint(["agent.next", "下一个会话"], ["agent.prev", "上一个会话"])].filter(Boolean).join("\n")).child(this.slide("title", hovered, title(a))))
           .when(a.pinned || hovered, (el) => el.child(this.small(t, `pin-${a.address}`, `mods/workspace-chrome/${a.pinned && hovered ? "pin-off" : "pin"}.svg`, a.pinned ? "取消置顶" : "置顶",
             () => run("terminal.pin", { terminal: a.address, pinned: !a.pinned }))))
           .when(a.status === "blocked", (el) => el.child(div().flex_none().text_size(11).text_color(t.blocked).child("等你")))
           .when(a.since !== null, (el) => el.child(div().flex_none().text_size(11).text_color(t.dim).child(duration(Date.now() - a.since))))
           .child(this.status(t, a.status)))
         .child(h_flex().h(18).gap(7).items_center()
-          .child(this.place(t, a, w))));
+          .child(this.place(t, a, w, hovered))));
   }
 
   // Live helpers an agent started; ones with their own pane have their own row.
