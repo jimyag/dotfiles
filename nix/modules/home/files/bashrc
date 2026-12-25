@@ -23,6 +23,10 @@ fi
 [[ $TERM != dumb && -t 0 && ! ${BASH_EXECUTION_STRING+x} ]] || return
 source /run/current-system/sw/share/blesh/ble.sh --noattach
 bleopt exec_errexit_mark= exec_elapsed_mark= prompt_eol_mark=
+if [[ -n ${SSH_CONNECTION:-} ]]; then
+    # Ctrl-D can leave the local terminal in extended keyboard mode after SSH.
+    bleopt term_modifyOtherKeys_internal=0 term_modifyOtherKeys_external=0
+fi
 eval "$(fzf --bash)"
 eval "$(starship init bash)"
 ble-attach
