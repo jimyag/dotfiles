@@ -10,7 +10,6 @@
     starship
     blesh
     fzf
-    chezmoi
     nixfmt
   ];
   environment.sessionVariables.EDITOR = "nvim";

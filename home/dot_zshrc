@@ -26,6 +26,15 @@ if [[ -d ~/.profile.d ]]; then
   done
 fi
 
+function ca() {
+  chezmoi apply "$@" || return
+  source "$HOME/.zshrc"
+}
+
+function chezmoiu() {
+  chezmoi update "$@"
+}
+
 # 如果 $HOME/opt 目录存在，遍历其子目录并添加 bin 到 PATH
 if [[ -d "$HOME/opt" ]]; then
   for dir in "$HOME/opt"/*(N); do

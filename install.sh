@@ -39,13 +39,14 @@ if [[ $(uname -s) == Linux && -r /etc/os-release ]] && grep -Eq '^ID="?nixos"?$'
   done
   [[ $host =~ ^[a-z0-9][a-z0-9-]{0,62}$ && $profile == workstation ]] || exit 2
   # A pipe may contain the rest of this installer. Read interactive prompts from the terminal.
-  export host profile CHEZMOI_SOURCE WORKSTATION_REV
-  exec nix-shell -p git gh chezmoi go-task python3 nixfmt --run 'bash -euo pipefail -s' <<'BOOT'
+  export host profile WORKSTATION_REV
+  exec nix-shell -p git gh go-task python3 nixfmt openssh --run 'bash -euo pipefail -s' <<'BOOT'
   original_umask=$(umask)
   umask 077
-  repo=${CHEZMOI_SOURCE:-$HOME/.local/share/chezmoi}
+  repo=$HOME/src/github.com/jimyag/p-dotfiles
   url=https://github.com/jimyag/p-dotfiles.git
-  [[ $repo == /* && ! -L $repo ]] || exit 2
+  [[ $(realpath -m "$repo") == "$repo" && ! -L $repo ]] || exit 2
+  [[ -z ${WORKSTATION_REV:-} || $WORKSTATION_REV =~ ^[0-9a-f]{40}$ ]] || exit 2
   if [[ ! -d $repo/.git ]]; then
     [[ ! -e $repo && ! -L $repo ]] || { echo "Source already exists: $repo" >&2; exit 1; }
     gh auth status --hostname github.com >/dev/null 2>&1 ||
@@ -53,6 +54,7 @@ if [[ $(uname -s) == Linux && -r /etc/os-release ]] && grep -Eq '^ID="?nixos"?$'
     git -c 'credential.helper=!gh auth git-credential' clone --filter=blob:none --no-checkout "$url" "$repo"
   fi
   cd "$repo"
+  [[ $(pwd -P) == "$repo" && $(stat -c %a .) == 700 ]] || { echo "Expected a private checkout at $repo (0700)" >&2; exit 1; }
   case $(git remote get-url origin) in
     "$url"|git@github.com:jimyag/p-dotfiles.git) ;;
     *) echo "Unexpected repository in $repo" >&2; exit 1 ;;
@@ -61,13 +63,16 @@ if [[ $(uname -s) == Linux && -r /etc/os-release ]] && grep -Eq '^ID="?nixos"?$'
     git config --local credential.https://github.com.helper '!gh auth git-credential'
     git config --local submodule.public_dotfiles.url https://github.com/jimyag/dotfiles.git
     revision=${WORKSTATION_REV:-HEAD}
-    [[ $revision == HEAD || $revision =~ ^[0-9a-f]{40}$ ]] || exit 2
     git show "$revision:scripts/nixos-sparse" | git sparse-checkout set --no-cone --stdin
     git checkout "$revision"
+  else
+    [[ -z ${WORKSTATION_REV:-} || $(git rev-parse HEAD) == "$WORKSTATION_REV" ]] || exit 1
+    git diff --quiet HEAD -- scripts/nixos-sparse public_dotfiles || { echo 'Review sparse checkout or submodule changes first' >&2; exit 1; }
+    if [[ $(git config --bool core.sparseCheckout) == true ]]; then
+      git show HEAD:scripts/nixos-sparse | git sparse-checkout set --no-cone --stdin
+    fi
   fi
   [[ -f Taskfile.yml ]] || { echo "Incomplete workstation checkout: $repo" >&2; exit 1; }
-  [[ -z ${WORKSTATION_REV:-} || $(git rev-parse HEAD) == "$WORKSTATION_REV" ]] || exit 1
-  git diff --quiet HEAD -- public_dotfiles || { echo 'Check submodule changes first' >&2; exit 1; }
   git -c submodule.public_dotfiles.url=https://github.com/jimyag/dotfiles.git submodule update --init --checkout public_dotfiles
   umask "$original_umask"
   exec task init HOST="$host" PROFILE="$profile" </dev/tty

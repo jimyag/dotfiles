@@ -2,11 +2,32 @@
 
 ## 目录和用户配置
 
-- `roles.nix` 导出各角色，`profiles/workstation.nix` 组合完整工作站。较大的功能在 `modules/<功能>/default.nix`。
+- `roles.nix` 导出单项角色和组合角色，`profiles/workstation.nix` 选择整机默认组合。开发、运维和终端目录各自用 `roles.nix` 登记单项模块，`default.nix` 导入本组全部模块。
 - 复杂软件包放在 `pkgs/<包>/package.nix`，静态 CLI 共用 `pkgs/cli.nix`。上游输入和版本由调用仓库提供。
 - 将 `./nix/modules/home` 加到 Home Manager 的 modules，可管理 Bash 入口、Git 忽略规则、Starship、通用 Shell 函数、cftunnel 和 kdebug-pod。用户和 home.stateVersion 由调用方指定。
 
 公共配置源在 `modules/home/files/`。仓库里的 `home/` 保留兼容链接供 Mac 和其他现有环境使用。修改真实源文件，避免写穿链接。不要把私钥、密码或其他秘密放入 Nix 输入。
+
+## 按需选用
+
+在已加载本仓库 Overlay 的 NixOS 模块中，可以只装所需工具。下面的组合不引入 Java、Rust 或 GNOME。
+
+```nix
+let
+  roles = import ./nix/roles.nix;
+in {
+  imports = with roles; [ base go python vcs kubernetes ];
+}
+```
+
+| 组合 | 可单独导入的角色 |
+| --- | --- |
+| developer | `go`、`python`、`cpp`、`rust`、`java`、`dotnet`、`lua`、`node`、`typescript`、`protobuf`、`build`、`shell`、`vcs` |
+| operations | `kubernetes`、`containers`、`ci`、`network`、`storage`、`monitoring` |
+| terminal | `console`、`files`、`structuredData`、`batExtras` |
+| desktop | `fonts`、`vscode` 可单选。完整角色另含 GNOME、音频、打印和桌面应用 |
+
+需要 Node.js 和 TypeScript 时同时选择 `node` 和 `typescript`。完整 developer 还提供跨工具的兼容命令 codediff 和 golangci-lint-v2。应用在 `modules/apps/` 维护。personal 和 printing 导出接收 pkgs 的包清单，Home Manager 可直接复用。NixOS 初始化和用户配置均不需要 Chezmoi。
 
 ## 系统角色
 

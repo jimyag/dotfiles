@@ -1,35 +1,3 @@
-{ pkgs, ... }: {
-  environment.systemPackages = with pkgs; [
-    ripgrep
-    fd
-    jq
-    yq-go
-    bat
-    eza
-    tree
-    zoxide
-    zellij
-    yazi
-    btop
-    fastfetch
-    tldr
-    _7zz
-    vim
-    tmux
-    nushell
-    hstr
-    jid
-    jd
-    lsof
-    file
-    zip
-    unzip
-    progress
-    bat-extras.batdiff
-    bat-extras.batgrep
-    bat-extras.batman
-    bat-extras.batpipe
-    bat-extras.batwatch
-    bat-extras.prettybat
-  ];
+{
+  imports = builtins.attrValues (import ./roles.nix);
 }

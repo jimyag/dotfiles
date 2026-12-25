@@ -1,5 +1,9 @@
 { pkgs, ... }:
 {
+  imports = [
+    ./fonts.nix
+    ./vscode.nix
+  ];
   programs.firefox.enable = true;
   security.rtkit.enable = true;
   services = {
@@ -16,15 +20,6 @@
       pulse.enable = true;
     };
   };
-  fonts.packages = with pkgs; [
-    jetbrains-mono
-    maple-mono.NL-NF-CN
-    nerd-fonts.fira-code
-    nerd-fonts.symbols-only
-    nerd-fonts._0xproto
-    noto-fonts-cjk-sans
-  ];
-
   environment.systemPackages = with pkgs; [
     herdr
     google-chrome
@@ -38,8 +33,5 @@
       icon = "google-chrome";
       categories = [ "Office" ];
     })
-    vscode-workstation
-    plantuml-workstation
-    wakatime-cli
   ];
 }

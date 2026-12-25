@@ -1,16 +1,6 @@
 .oh-my-zsh/cache/*
 {{ if and (eq .chezmoi.os "linux") (eq .chezmoi.osRelease.id "nixos") }}
-.chezmoiscripts/**
-.bashrc
-.bash_profile
-.gitignore
-.gitconfig
-.config/starship.toml
-.local/bin/cftunnel
-.local/bin/kdebug-pod
-.zsh*
-.profile.d
-.config/jd
+**
 {{ else }}
 .bashrc
 .bash_profile

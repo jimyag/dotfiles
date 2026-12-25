@@ -12,7 +12,7 @@
 
 使用 `WORKSTATION_REV` 指定私仓完整提交号，建议同时固定引导脚本的公开提交。已有仓库与指定提交不一致时会停止。私仓采用稀疏检出，GitHub 设备登录仍需有私仓访问权限。
 
-已安装的 x86_64 NixOS 使用单独入口。普通用户运行固定提交的 `bash install.sh --private --host 主机名 --profile workstation`，需要可用的 nix-shell、nixpkgs 和 sudo。通过 GitHub 设备登录访问私仓，按私仓记录检出公开子模块，交给私仓的 `task init`。不执行下方的 apt、JD、Zsh、SSH 和网络初始化脚本。设备和许可要求见私仓说明。
+已安装的 x86_64 NixOS 使用单独入口。普通用户运行固定提交的 `bash install.sh --private --host 主机名 --profile workstation`，需要可用的 nix-shell、nixpkgs 和 sudo。通过 GitHub 设备登录访问私仓，检出至 `~/src/github.com/jimyag/p-dotfiles`（0700），按私仓记录检出公开子模块，交给私仓的 `task init`。用户配置由 Home Manager 应用。NixOS 无需 Chezmoi，也不执行下方的 apt、JD、Zsh、SSH 和网络初始化脚本。设备和许可要求见私仓说明。
 
 脚本需由 root 或具备 sudo 权限的用户通过 Bash 执行。非 root 用户先运行 `sudo -v`。Linux 会安装软件、配置系统并应用 dotfiles；macOS 会应用配置、安装 Shell 插件，并通过 jd 安装 `~/.config/jd/macos-tools` 和 `~/.config/jd/npm-tools` 中的命令行工具。应用和扩展保留在 Brewfile 中。
 

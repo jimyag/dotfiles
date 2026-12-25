@@ -127,18 +127,6 @@ function ssh_remove_host(){
   ssh-keygen -f "$HOME/.ssh/known_hosts" -R "$1"
 }
 
-if [[ -n ${ZSH_VERSION-} ]]; then
-  function ca() {
-    chezmoi apply "$@" || return
-    # shellcheck disable=SC1091
-    source "$HOME/.zshrc"
-  }
-
-  function chezmoiu() {
-    chezmoi update "$@"
-  }
-fi
-
 function y() {
     local tmp cwd result
     tmp="$(mktemp -t yazi-cwd.XXXXXX)" || return
