@@ -5,6 +5,7 @@
 - `roles.nix` 导出单项角色和组合角色，`profiles/workstation.nix` 选择整机默认组合。开发、运维和终端目录各自用 `roles.nix` 登记单项模块，`default.nix` 导入本组全部模块。
 - 复杂软件包放在 `pkgs/<包>/package.nix`，静态 CLI 共用 `pkgs/cli.nix`。上游输入和版本由调用仓库提供。
 - 将 `./nix/modules/home` 加到 Home Manager 的 modules，可管理 Bash 入口、Git 忽略规则、Starship、通用 Shell 函数、cftunnel 和 kdebug-pod。用户和 home.stateVersion 由调用方指定。
+- `modules/home/files/command-keys.js` 是可选的 GNOME Shell 50 扩展源码。主机提供扩展元数据并释放 Super+C/V/A/S 后，可用这些组合键发送对应的 Ctrl 快捷键。常见独立终端和 VS Code 使用各自的原生键位。长按右 Ctrl 0.5 秒后移动鼠标选择半屏或四分之一屏，松开应用。
 
 公共配置源在 `modules/home/files/`。仓库里的 `home/` 保留兼容链接供 Mac 和其他现有环境使用。修改真实源文件，避免写穿链接。不要把私钥、密码或其他秘密放入 Nix 输入。
 
