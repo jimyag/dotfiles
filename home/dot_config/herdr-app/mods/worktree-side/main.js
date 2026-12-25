@@ -231,7 +231,11 @@ export default class Projects extends View {
     return h_flex().id(`machine-${name}`).mt(10).px(8).h(26).flex_none().gap(7).items_center().rounded(7).text_size(11.5).text_color(t.dim).cursor_pointer()
       .hover((s) => s.bg(t.hover)).on_click((_e, cx) => this.toggle("closed", name, cx))
       .child(chrome("server").size(13)).child(div().flex_1().min_w(0).truncate().child(name))
-      .when(!ready, (el) => el.child("未连接")).child(chrome(`chevron-${folded ? "right" : "down"}`).size(11));
+      .when(!ready, (el) => el.child("未连接"))
+      .when(ready, (el) => el.child(this.small(t, `machine-new-${name}`, "mods/workspace-chrome/plus.svg", `在 ${name} 上新建项目`, (cx) => {
+        if (folded) this.toggle("closed", name, cx);
+        run("space.new", { machine: name });
+      }))).child(chrome(`chevron-${folded ? "right" : "down"}`).size(11));
   }
 
   rail(t, list, colors) {
@@ -258,7 +262,7 @@ export default class Projects extends View {
       .child(h_flex().h(34).px(10).gap(4).flex_none().items_center()
         .child(h_flex().id("search").flex_1().h(28).px(9).gap(7).items_center().rounded(7).bg(t.hover).text_size(12.5).text_color(t.dim).cursor_pointer()
           .hover((s) => s.text_color(t.foreground)).on_click(() => run("mod.open", { name: "task-picker" })).child(chrome("search").size(13)).child("搜索会话和项目"))
-        .child(this.small(t, "space-new", "mods/workspace-chrome/plus.svg", "新项目", () => run("space.new"))))
+        .child(this.small(t, "space-new", "mods/workspace-chrome/plus.svg", "在本机新建项目", () => run("space.new", { machine: "" }))))
       .child(v_flex().id("projects").flex_1().min_h(0).px(8).pb(12).overflow_y_scrollbar().children(rows));
   }
 }
