@@ -4,7 +4,7 @@
 
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { agents, terminals, panes, spaces, machines, run, exec, appHome, checking, theme, shared, setShared, setAgentOrder, openOverlay, window, layout } from "herdr";
+import { agents, terminals, panes, spaces, machines, run, exec, appHome, checking, theme, shared, setShared, setAgentOrder, openOverlay, window, layout, keys } from "herdr";
 
 const RANK = { blocked: 4, done: 3, working: 2, idle: 1 };
 const RESTING = 12 * 3600000; // idle this long folds away
@@ -14,6 +14,19 @@ const PALETTE = ["ansi6", "ansi3", "ansi4", "ansi5", "ansi2", "ansi1"];
 const MARK = { ansi6: "#22a99a", ansi3: "#e3814f", ansi4: "#5b8def", ansi5: "#8b7cf6", ansi2: "#3fae6a", ansi1: "#d9649a" };
 
 const INDENT = 20; // sessions sit under their project's name, not under its avatar
+
+const MODIFIERS = ["ctrl", "alt", "shift", "cmd"]; // macOS order
+const KEYS = { cmd: "⌘", ctrl: "⌃", alt: "⌥", shift: "⇧", up: "↑", down: "↓", left: "←", right: "→" };
+
+// The key bound to an action, as macOS writes it; null when keys.json binds none.
+function shortcut(action) {
+  const bound = keys().find((k) => k.section === "global" && k.action === action)?.keys;
+  if (!bound) return null;
+  const parts = bound.split("-"), key = parts.pop();
+  return [...parts.sort((a, b) => MODIFIERS.indexOf(a) - MODIFIERS.indexOf(b)), key].map((part) => KEYS[part] ?? part.toUpperCase()).join("");
+}
+
+const hint = (...pairs) => pairs.map(([action, text]) => [shortcut(action), text]).filter(([key]) => key).map(([key, text]) => `${key} ${text}`).join("\n");
 
 const base = (path) => path.replace(/\/+$/, "").split("/").pop();
 const chrome = (name) => svg(`mods/workspace-chrome/${name}.svg`).flex_none();
@@ -174,7 +187,8 @@ export default class Projects extends View {
       .child(div().pt(1).flex_none().child(icon(a.program, 15, t.foreground)))
       .child(v_flex().flex_1().min_w(0).gap(1)
         .child(h_flex().h(19).gap(7).items_center()
-          .child(div().flex_1().min_w(0).truncate().text_color(quiet ? t.muted : t.foreground).child(title(a)))
+          .child(div().id(`title-${a.address}`).flex_1().min_w(0).truncate().text_color(quiet ? t.muted : t.foreground)
+            .tooltip([title(a), hint(["agent.next", "下一个会话"], ["agent.prev", "上一个会话"])].filter(Boolean).join("\n")).child(title(a)))
           .when(a.pinned || hovered, (el) => el.child(this.small(t, `pin-${a.address}`, `mods/workspace-chrome/${a.pinned && hovered ? "pin-off" : "pin"}.svg`, a.pinned ? "取消置顶" : "置顶",
             () => run("terminal.pin", { terminal: a.address, pinned: !a.pinned }))))
           .when(a.status === "blocked", (el) => el.child(div().flex_none().text_size(11).text_color(t.blocked).child("等你")))
@@ -209,7 +223,9 @@ export default class Projects extends View {
         .on_click(() => run("space.select", { id: s.id }))
         .on_mouse_down("right", () => openOverlay({ mod: "menu", kind: "popup", width: 200, height: 260, props: { tab: "space", target: { id: s.id } } }))
         .child(this.avatar(t, s, colors))
-        .child(div().flex_1().min_w(0).truncate().text_color(card || s.active ? t.foreground : t.muted).when(card, (el) => el.font_semibold()).child(`${s.index}. ${s.name}`))
+        .child(div().id(`name-${s.id}`).flex_1().min_w(0).truncate()
+          .tooltip([s.name, hint([`space.select:${s.index}`, "切换到这里"], ["space.next", "下一个项目"], ["space.prev", "上一个项目"])].filter(Boolean).join("\n"))
+          .text_color(card || s.active ? t.foreground : t.muted).when(card, (el) => el.font_semibold()).child(`${s.index}. ${s.name}`))
         .when(hovered, (el) => el.child(this.small(t, `new-${s.id}`, "mods/workspace-chrome/plus.svg", "新标签页", () => run("tab.new", { space: s.id }))))
         // Folded, the title still says how many sessions there are and whether one needs you.
         .when(folded, (el) => el.child(div().flex_none().text_size(11.5).text_color(t.dim).child(`${mine.length} 个会话`)))
@@ -263,7 +279,8 @@ export default class Projects extends View {
     return v_flex().size_full().min_h(0).bg(t.chrome).text_size(13)
       .child(h_flex().h(34).px(10).gap(4).flex_none().items_center()
         .child(h_flex().id("search").flex_1().h(28).px(9).gap(7).items_center().rounded(7).bg(t.hover).text_size(12.5).text_color(t.dim).cursor_pointer()
-          .hover((s) => s.text_color(t.foreground)).on_click(() => run("mod.open", { name: "task-picker" })).child(chrome("search").size(13)).child("搜索会话和项目"))
+          .hover((s) => s.text_color(t.foreground)).on_click(() => run("mod.open", { name: "task-picker" })).child(chrome("search").size(13)).child(div().flex_1().min_w(0).truncate().child("搜索会话和项目"))
+          .children([shortcut("mod.open:task-picker")].filter(Boolean).map((key) => div().flex_none().text_size(11.5).child(key))))
         .child(this.small(t, "space-new", "mods/workspace-chrome/plus.svg", "在本机新建项目", () => run("space.new", { machine: "" }))))
       .child(v_flex().id("projects").flex_1().min_h(0).px(8).pb(12).overflow_y_scrollbar().children(rows));
   }
