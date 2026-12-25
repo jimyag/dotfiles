@@ -322,7 +322,7 @@ export default class Projects extends View {
   }
 
   spaceTitle(t, s, mine, folded, tint) {
-    const id = `space-${s.id}`, card = mine.length > 0;
+    const id = `space-${s.id}`, card = mine.length > 0, plain = this.plain.get(s.id) ?? 0;
     return h_flex().id(id).px(6).h(card ? 30 : 26).flex_none().gap(8).items_center().rounded(8).cursor_pointer()
       .when(s.active && (folded || !mine.some((a) => a.focused)), (el) => el.bg(t.selected)).hover((el) => el.bg(t.hover))
       .on_hover((on, cx) => this.hover(id, on, cx))
@@ -335,7 +335,9 @@ export default class Projects extends View {
         .text_color(card || s.active ? t.foreground : t.muted).when(card, (el) => el.font_semibold()).child(`${s.index}. ${s.name}`))
       .when(this.hovered === id, (el) => el.child(this.small(t, `new-${s.id}`, "plus", "新标签页", () => run("tab.new", { space: s.id }))))
       // Folded, the title still says how many sessions there are and whether one needs you.
-      .when(folded, (el) => el.child(note(`${mine.length} 个会话`, t.dim).text_size(11.5)))
+      .when(folded, (el) => el.child(note(`${mine.length} 会话`, t.dim).text_size(11.5)))
+      .when(plain > 0, (el) => el.child(h_flex().id(`plain-${s.id}`).flex_none().gap(3).items_center().text_size(11.5).text_color(t.dim)
+        .tooltip(`${plain} 个普通终端`).child(chrome("terminal").size(12).text_color(t.dim)).child(String(plain))))
       .when(folded && Boolean(s.status) && s.status !== "idle", (el) => el.child(this.status(t, s.status)))
       .when(card, (el) => el.child(this.small(t, `fold-${s.id}`, chevron(!folded), folded ? "展开会话" : "折叠会话", (cx) => this.toggle("folded", s.id, cx))));
   }
@@ -379,6 +381,10 @@ export default class Projects extends View {
     bindings = keys();
     const held = list.find((s) => s.id === this.drag?.from);
     const all = terminals(), every = agents(), listed = new Set(every.map((a) => a.address));
+    // Terminals without an agent have no row of their own, so each project says how many it has.
+    const home = new Map(list.flatMap((s) => s.tabs.map((tab) => [tab.id, s.id])));
+    this.plain = new Map();
+    for (const p of panes()) if (p.terminal && !listed.has(p.terminal)) this.plain.set(home.get(p.tab), (this.plain.get(home.get(p.tab)) ?? 0) + 1);
     const of = new Map(list.map((s) => [s.id, every.filter((a) => a.space === s.id)
       .sort((x, y) => y.pinned - x.pinned || (RANK[y.status] ?? 0) - (RANK[x.status] ?? 0) || (y.since ?? 0) - (x.since ?? 0))]));
     setAgentOrder(list.flatMap((s) => of.get(s.id).map((a) => a.address)));
