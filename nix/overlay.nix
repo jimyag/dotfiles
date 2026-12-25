@@ -18,7 +18,17 @@ in
     splitrail
     omnidiff
     formattag
+    ai-token-exporter
+    askshell
+    codex-quota-keeper
     ;
+  codex = final.callPackage ./pkgs/codex.nix { };
+  claude-code = prev.claude-code.override {
+    manifest = {
+      version = "2.1.358";
+      platforms.linux-x64.checksum = "b4867406bbf4053e627d466a46dde08b509962e4f0cd240deefc08ed440617d5";
+    };
+  };
   go-toolchain = goPkgs.legacyPackages.${final.stdenv.hostPlatform.system}.go_1_27;
   helm4 = final.callPackage ./pkgs/helm4.nix { };
   virtctl = final.callPackage ./pkgs/virtctl.nix { };

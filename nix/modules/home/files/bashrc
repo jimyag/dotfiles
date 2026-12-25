@@ -10,7 +10,7 @@ alias gco='git checkout'
 alias gl='git pull'
 alias gp='git push'
 
-for _profile_file in alias function git-worktree-helper qiniu ai; do
+for _profile_file in alias function git-worktree-helper work-paths work-go work-hadoop qiniu ai; do
     if [[ -r "$HOME/.profile.d/$_profile_file" ]]; then
         source "$HOME/.profile.d/$_profile_file"
     fi
