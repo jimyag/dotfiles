@@ -1,4 +1,4 @@
-{{- /* main-notifications with one projects list in the sidebar, and headers and panels that follow each agent's worktree. */ -}}
+{{- /* main-notifications with one projects list in the sidebar, headers that show each agent's worktree, and a VS Code button instead of the panels. */ -}}
 {{- $layout := include ".chezmoitemplates/herdr/main-notifications.json" | fromJson -}}
 {{- $sidebar := index $layout.children 0 -}}
 {{- $_ := set $sidebar "size" (dict "px" 320) -}}
@@ -7,9 +7,8 @@
 {{- $work := index $layout.children 1 -}}
 {{- $body := index $work.children 1 -}}
 {{- $_ := set (index $body.children 0).content.pane.header.content "mod" "worktree-pane" -}}
-{{- range (index (index $body.children 1).children 0).children -}}
-{{- $_ := set .content "mod" (printf "worktree-%s" .content.mod) -}}
-{{- end -}}
+{{- $_ := set $body "children" (list (index $body.children 0)) -}}
+{{- $_ := set (index $work.children 0).content "props" (dict "vscode" true) -}}
 {{- if not (stat (joinPath .chezmoi.destDir ".config/herdr-app/mods/desktop-notifications/mod.json")) -}}
 {{- $_ := set $work "children" (initial $work.children) -}}
 {{- end -}}

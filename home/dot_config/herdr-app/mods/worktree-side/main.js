@@ -4,7 +4,7 @@
 
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { agents, terminals, panes, spaces, machines, run, exec, notify, appHome, checking, theme, shared, setShared, setAgentOrder, openOverlay, window, layout } from "herdr";
+import { agents, terminals, panes, spaces, machines, run, exec, appHome, checking, theme, shared, setShared, setAgentOrder, openOverlay, window, layout } from "herdr";
 
 const RANK = { blocked: 4, done: 3, working: 2, idle: 1 };
 const RESTING = 12 * 3600000; // idle this long folds away
@@ -105,17 +105,6 @@ export default class Projects extends View {
     });
   }
 
-  openChanges(path, cx) {
-    cx.spawn(async () => {
-      try {
-        const r = await exec("python3", ["-I", `${appHome()}/mods/worktree-side/resolve.py`, "--open", path]);
-        if (r.code !== 0) throw new Error(r.stderr.trim());
-      } catch (e) {
-        notify({ title: "没能打开 VS Code", body: String(e.message ?? e), level: "error" });
-      }
-    });
-  }
-
   colors() {
     const kept = { ...(shared("space.colors") ?? {}) };
     let changed = false;
@@ -129,9 +118,13 @@ export default class Projects extends View {
     return kept;
   }
 
-  avatar(t, s, colors) {
+  color(t, s, colors) {
     const c = colors[s.id] ?? "ansi6";
-    return h_flex().size(18).flex_none().rounded(5).items_center().justify_center().bg(s.name === "~" ? t.dim : c.startsWith("#") ? c : MARK[c] ?? t[c])
+    return s.name === "~" ? t.dim : c.startsWith("#") ? c : MARK[c] ?? t[c];
+  }
+
+  avatar(t, s, colors) {
+    return h_flex().size(18).flex_none().rounded(5).items_center().justify_center().bg(this.color(t, s, colors))
       .text_size(10.5).font_bold().text_color("#ffffff").child([...s.name][0]?.toUpperCase() ?? "?");
   }
 
@@ -188,9 +181,7 @@ export default class Projects extends View {
           .when(a.since !== null, (el) => el.child(div().flex_none().text_size(11).text_color(t.dim).child(duration(Date.now() - a.since))))
           .child(this.status(t, a.status)))
         .child(h_flex().h(18).gap(7).items_center()
-          .child(this.place(t, a, w))
-          .when(Boolean(w?.known && w.path) && (hovered || a.focused), (el) => el.child(
-            this.small(t, `code-${a.address}`, "mods/worktree-side/vscode.svg", `在 VS Code 中看 ${base(w.path)} 的改动`, (cx) => this.openChanges(w.path, cx))))));
+          .child(this.place(t, a, w))));
   }
 
   // Live helpers an agent started; ones with their own pane have their own row.
@@ -230,8 +221,9 @@ export default class Projects extends View {
         .child(open ? "收起空闲会话" : `${resting.length} 个空闲会话`).child(chrome(`chevron-${open ? "down" : "right"}`).size(11))] : []),
     ];
     return card
-      ? v_flex().flex_none().my(4).p(4).gap(1).rounded(10).border(1).border_color(t.border).bg(t.background).children(rows)
-      : v_flex().flex_none().px(5).children(rows);
+      ? v_flex().relative().flex_none().my(4).p(4).pl(8).gap(1).rounded(10).border(1).border_color(t.border).bg(t.background).children(rows)
+        .child(div().absolute().left(3).top(7).bottom(7).w(3).rounded(1.5).bg(this.color(t, s, colors)))
+      : v_flex().flex_none().pl(9).pr(5).children(rows);
   }
 
   machine(t, name) {

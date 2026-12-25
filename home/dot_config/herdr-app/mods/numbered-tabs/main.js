@@ -1,6 +1,6 @@
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex, ScrollHandle } from "gpui-base";
-import { spaces, panes, run, openOverlay, theme, window, shared, layout, settings } from "herdr";
+import { spaces, panes, run, openOverlay, theme, window, shared, layout, settings, props, exec, notify, appHome } from "herdr";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -87,6 +87,23 @@ export default class Tabs extends View {
     localStorage.setItem("panels", JSON.stringify(this.panels));
   }
 
+  // With the layout's prop `vscode`, one button takes the panel buttons' place: it shows
+  // the changes where the focused agent works (found by worktree-side), else in the pane's folder.
+  codeButton(t, space, stop) {
+    const pane = panes().find(p => p.focused), at = shared("worktrees")?.[pane?.terminal];
+    const lost = space?.machine ? "远程机器上的目录不能在这里打开" : at && !at.known ? "未识别这个会话的 worktree" : null;
+    const path = lost ? null : at?.path ?? pane?.cwd;
+    return h_flex().id("open-vscode").h(26).px(8).gap(5).flex_none().items_center().rounded(6).text_size(12).text_color(path ? t.muted : t.dim)
+      .tooltip(path ? `看改动：${path}` : lost ?? "没有可打开的目录").on_mouse_down("left", stop)
+      .when(Boolean(path), el => el.cursor_pointer().hover(s => s.bg(t.hover).text_color(t.foreground)).on_click((_e, cx) => cx.spawn(async () => {
+        try {
+          const r = await exec("python3", ["-I", `${appHome()}/mods/worktree-side/resolve.py`, "--open", path]);
+          if (r.code !== 0) throw new Error(r.stderr.trim());
+        } catch (e) { notify({ title: "没能打开 VS Code", body: String(e.message ?? e), level: "error" }); }
+      })))
+      .child(svg("mods/worktree-side/vscode.svg").size(14)).child("VS Code");
+  }
+
   render() {
     const t = theme();
     const space = spaces().find(p => p.active);
@@ -129,7 +146,7 @@ export default class Tabs extends View {
       ? Math.max(10, (root.traffic_lights[0] + 64) / settings().zoom - (sidebar?.hidden ? 0 : sidebar?.size?.px ?? 0))
       : 10;
     const panel = find(root, "panel"), body = find(root, "panel-body");
-    const enabled = shared("workspace.panels") ?? ["files", "changes"];
+    const vscode = props()?.vscode === true, enabled = vscode ? [] : shared("workspace.panels") ?? ["files", "changes"];
     this.syncPanel(space, panel, body, enabled);
     const panelButton = (id, label, icon) => {
       const on = panel && !panel.hidden && body?.active === id;
@@ -148,6 +165,7 @@ export default class Tabs extends View {
         .on_size_change((_size, cx) => { if (active >= 0) { this.scroll.scroll_to_item(active); cx.notify(); } })
         .children(shown.map(item)))
       .child(button("tab-new", "+", () => openOverlay({ mod: "new-menu", kind: "popup", width: 250, height: 512 })))
+      .when(vscode, el => el.child(this.codeButton(t, space, stop)))
       .when(enabled.includes("files"), el => el.child(panelButton("files", "Files", "mods/files/file.svg")))
       .when(enabled.includes("changes"), el => el.child(panelButton("changes", "Changes", "mods/changes/changes.svg")))
       .when(w?.buttons, el => el.child(button("minimize", w.platform === "windows" ? svg("mods/numbered-tabs/win-min.svg").size(16) : "−", () => run("window.minimize")))
