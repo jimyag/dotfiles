@@ -215,7 +215,9 @@ export default class Projects extends View {
         .when(folded, (el) => el.child(div().flex_none().text_size(11.5).text_color(t.dim).child(`${mine.length} 个会话`)))
         .when(folded && Boolean(s.status) && s.status !== "idle", (el) => el.child(this.status(t, s.status)))
         .when(card, (el) => el.child(this.small(t, `fold-${s.id}`, `mods/workspace-chrome/chevron-${folded ? "right" : "down"}.svg`, folded ? "展开会话" : "折叠会话", (cx) => this.toggle("folded", s.id, cx)))),
-      ...(folded ? [] : shown.flatMap((a) => [this.agentRow(t, a), ...this.helpers(t, a, all, listed)])),
+      ...(folded ? [] : shown.flatMap((a, i) => [
+        ...(i ? [div().h(1).flex_none().ml(INDENT + 31).mr(6).my(3).bg(t.border)] : []),
+        this.agentRow(t, a), ...this.helpers(t, a, all, listed)])),
       ...(resting.length && !folded ? [h_flex().id(`rest-${s.id}`).h(24).flex_none().ml(INDENT).pl(31).pr(6).gap(5).items_center().rounded(7).text_size(11.5).text_color(t.dim).cursor_pointer()
         .hover((el) => el.text_color(t.foreground)).on_click((_e, cx) => this.toggle("unfolded", s.id, cx))
         .child(open ? "收起空闲会话" : `${resting.length} 个空闲会话`).child(chrome(`chevron-${open ? "down" : "right"}`).size(11))] : []),
