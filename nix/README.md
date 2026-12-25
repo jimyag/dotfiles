@@ -45,7 +45,7 @@ in {
 | maker | Blender、OpenSCAD |
 | desktop | GNOME、字体、浏览器、VS Code 和 Notion 启动项 |
 | office | 飞书、企业微信、腾讯会议、ONLYOFFICE、Telegram |
-| agents | Codex、Claude Code、Magpie、ai-token-exporter、Splitrail、Context7 和 MCPorter |
+| agents | Codex、Claude Code、Magpie 和 ai-token-exporter |
 | personal（可选） | 微信、Typora、网易云音乐 GTK（社区客户端） |
 | printing（可选） | Bambu Studio |
 
@@ -88,6 +88,6 @@ wecom-community 使用 pujx233/wecom-linux 发布包内置的 Wine，直接修�
 
 部分软件需要调用方开启非自由软件许可。WeTypeX 模块必须显式传入已同意上游许可的 licensedUser，初始化服务只对这个用户运行。禁止将运行时、账户、词库和 Wine prefix 提交到仓库。
 
-命令行工具随对应角色安装。terminal 提供 JD，developer 提供 Ripples、formattag、omnidiff 和 Angular CLI，office 提供飞书和企业微信 CLI，agents 提供 Splitrail、Context7 和 MCPorter。JD 不会自动管理 Nix 安装的软件。发布包版本见 pkgs/cli.nix，Angular 依赖由 pkgs/angular/package-lock.json 固定。
+命令行工具随对应角色安装。terminal 提供 JD，developer 提供 Ripples、formattag、omnidiff 和 Angular CLI，office 提供飞书和企业微信 CLI。JD 不会自动管理 Nix 安装的软件。发布包版本见 pkgs/cli.nix，Angular 依赖由 pkgs/angular/package-lock.json 固定。
 
 Bash 入口按文件加载已安装的 ~/.profile.d 片段，不加载 Zsh 的插件和启动逻辑。系统不写入 VS Code 用户配置。

@@ -4,8 +4,5 @@
     claude-code
     ai-token-exporter
     magpie-app
-    splitrail
-    ctx7
-    mcporter
   ];
 }

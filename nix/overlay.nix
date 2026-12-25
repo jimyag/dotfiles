@@ -15,7 +15,6 @@ in
     ripples
     lark-cli
     wecom-cli
-    splitrail
     omnidiff
     formattag
     ai-token-exporter

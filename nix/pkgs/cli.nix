@@ -55,11 +55,6 @@ in
       "https://registry.npmjs.org/@wecom/cli-linux-x64/-/cli-linux-x64-1.3.4.tgz"
       "d3abb09509d2f786e5dbfde40f8c8469fcdcde8b491a37a9be3a23af85875cf9"
       "package/bin/wecom-cli";
-  splitrail =
-    binary "splitrail" "3.13.0"
-      "https://github.com/Piebald-AI/splitrail/releases/download/v3.13.0/splitrail-v3.13.0-x86_64-unknown-linux-musl.tar.gz"
-      "28a070ff5c9ef30f6123fdb17b3b4796370c01f825509a883ae4a60f283c8e09"
-      "splitrail-v3.13.0-x86_64-unknown-linux-musl/splitrail";
   omnidiff =
     binary "omnidiff" "0.2.0"
       "https://github.com/ivankovic/omnidiff/releases/download/v0.2.0/omnidiff-x86_64-unknown-linux-musl.tar.gz"
