@@ -11,10 +11,5 @@
   "minimum_contrast": 1,
   "font_size": 14,
   "telemetry": false,
-  "ui_font": "JetBrains Mono",
-  "layouts": {
-    "main": {
-      "pane_gaps": "off"
-    }
-  }
+  "ui_font": "JetBrains Mono"
 }
