@@ -19,8 +19,8 @@ in
     formattag
     ai-token-exporter
     ;
-  codex = final.callPackage ./pkgs/codex.nix { };
-  dae = final.callPackage ./pkgs/dae.nix { };
+  codex = final.callPackage ./pkgs/codex/package.nix { };
+  dae = final.callPackage ./pkgs/dae/package.nix { };
   claude-code = prev.claude-code.override {
     manifest = {
       version = "2.1.358";
@@ -28,12 +28,12 @@ in
     };
   };
   go-toolchain = goPkgs.legacyPackages.${final.stdenv.hostPlatform.system}.go_1_27;
-  helm4 = final.callPackage ./pkgs/helm4.nix { };
-  virtctl = final.callPackage ./pkgs/virtctl.nix { };
+  helm4 = final.callPackage ./pkgs/helm/package.nix { };
+  virtctl = final.callPackage ./pkgs/virtctl/package.nix { };
   herdr = final.callPackage ./pkgs/herdr/package.nix { };
   magpie-app = (magpie.overlays.default final prev).magpie;
   wecom-community = final.callPackage ./pkgs/wecom/package.nix { };
-  fcitx5-wetypex = final.callPackage ./pkgs/wetypex/package.nix {
+  fcitx5-wetypex = final.callPackage ./pkgs/wetype/package.nix {
     upstream = (wetypex.overlays.default final prev).fcitx5-wetypex;
     src = wetypex.outPath;
   };

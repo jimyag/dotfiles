@@ -1,17 +1,34 @@
-# NixOS 工作站模块
+# Nix 用户环境和系统模块
+
+## 独立构建
+
+公开 Flake 只需公开仓库。使用 Git 检出、已启用 Flakes 的 Nix 和 Task，在普通用户下运行 `task home:build PROFILE=server`。它按当前用户、主目录和平台调用 `lib.mkHome`，不激活用户代，也不改登录 Shell。输出路径用于检查 `home-files` 和 `home-path`。
+
+- `base` 提供 Bash、ble.sh、Git、Starship、fzf、zoxide 和基础命令。
+- `server` 加入文件处理和网络诊断工具，不配置系统服务、SSH 授权和防火墙。
+- `developer` 加入构建、版本控制、Go、Node、Python、Rust、Shell 及通用脚本。
+- `desktop` 在 base 上增加字体及 Linux 剪贴板工具。完整系统桌面仍由操作系统模块提供。
+
+这些组合也可通过 `homeManagerModules` 导入。调用方提供用户、主目录和 stateVersion。多个组合共享同一个模块时由 Home Manager 去重。根目录的 `flake.lock` 用于独立构建，使用子模块的调用方可直接导入 `nix/` 内的模块并提供自己的 pkgs。
+
+## 平台边界
+
+`pkgs/<软件名>/package.nix` 按软件组织。Helm 4 和 virtctl 在同一个表达式里选择 Linux x86_64 或 Darwin arm64 下载和校验值。系统模块分别使用 NixOS 和 nix-darwin 的选项。微信输入法统一称为 wetype，Linux 的 `lib.mkWeTypeModule` 使用原有 WeTypeX，macOS 可选 `darwinModules.wetype` 使用同名 Cask。已手动安装的设备不要直接重复接管。
+
+`darwinModules.homebrew` 只读取 `modules/darwin/Brewfile` 中的字面 cask 声明，不执行 Ruby、不自动清理或升级。原有 `home/Brewfile` 是兼容链接。
 
 ## 目录和用户配置
 
 - `roles.nix` 导出单项角色和组合角色，`profiles/workstation.nix` 选择整机默认组合。开发、运维和终端目录各自用 `roles.nix` 登记单项模块，`default.nix` 导入本组全部模块。
 - 复杂软件包放在 `pkgs/<包>/package.nix`，静态 CLI 共用 `pkgs/cli.nix`。上游输入和版本由调用仓库提供。
-- 将 `./nix/modules/home` 加到 Home Manager 的 modules，可管理 Bash 入口、Git 忽略规则、Starship、通用 Shell 函数、cftunnel 和 kdebug-pod。用户和 home.stateVersion 由调用方指定。
-- `modules/home/files/command-keys.js` 是可选的 GNOME Shell 50 扩展源码。主机提供扩展元数据并释放 Super+C/V/A/S 后，可用这些组合键发送对应的 Ctrl 快捷键。常见独立终端和 VS Code 使用各自的原生键位。长按右 Ctrl 0.5 秒后移动鼠标选择半屏或四分之一屏，松开应用。
+- 将 `./nix/home` 加到 Home Manager 的 modules，可管理 Bash 入口、Git 忽略规则、Starship、通用 Shell 函数、cftunnel 和 kdebug-pod。用户和 home.stateVersion 由调用方指定。
+- `home/gnome/command-keys.js` 是可选的 GNOME Shell 50 扩展源码。主机提供扩展元数据并释放 Super+C/V/A/S 后，可用这些组合键发送对应的 Ctrl 快捷键。常见独立终端和 VS Code 使用各自的原生键位。长按右 Ctrl 0.5 秒后移动鼠标选择半屏或四分之一屏，松开应用。
 
 - `pkgs/vscode/herdr-worktree/` 是 Herdr 的 VS Code 按钮所用扩展的源码，随 `vscode-workstation` 安装。Mac 由 Chezmoi 脚本打包安装同一份源码。
 
-公共配置源在 `modules/home/files/`。仓库里的 `home/` 保留兼容链接供 Mac 和其他现有环境使用。修改真实源文件，避免写穿链接。不要把私钥、密码或其他秘密放入 Nix 输入。
+用户文件和模块按功能放在 `nix/home/`。仓库里的 `home/` 保留兼容链接供 Mac 和其他现有环境使用。修改真实源文件，避免写穿链接。不要把私钥、密码或其他秘密放入 Nix 输入。
 
-dae 使用 daeuniverse 发布的 Linux x86_64 稳定版，版本和哈希固定在 `pkgs/dae.nix`。network 角色只安装命令。由具体主机选择服务方式并在 Store 外提供代理配置。
+dae 使用 daeuniverse 发布的 Linux x86_64 稳定版，版本和哈希固定在 `pkgs/dae/package.nix`。network 角色只安装命令。由具体主机选择服务方式并在 Store 外提供代理配置。
 
 ## 按需选用
 

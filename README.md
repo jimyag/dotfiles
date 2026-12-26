@@ -1,6 +1,8 @@
 # dotfiles
 
-我的个人 dotfiles、环境初始化脚本和 Agent Skills，由 Chezmoi 管理。可以单独安装技能，也可以使用整套配置初始化 macOS 或 Linux 环境。
+公开仓库可以独立构建 Home Manager 用户环境。在已启用 Flakes 的 Git 检出中运行 `task home:build PROFILE=server`，只构建并打印路径。其他可选组合为 `base`、`developer`、`desktop`。配置范围见 [Nix 模块](nix/README.md)。
+
+原有 Chezmoi、macOS 和普通 Linux 安装入口仍然可用。运行安装脚本会修改环境，预览新配置时请使用上面的构建命令。
 
 ## 仓库功能
 

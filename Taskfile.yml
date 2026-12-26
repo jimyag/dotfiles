@@ -1,6 +1,19 @@
 version: '3'
 
 tasks:
+  home:build:
+    env:
+      DOTFILES_PROFILE: '{{.PROFILE | default "server"}}'
+    cmds:
+      - |
+        nix build --no-link --print-out-paths --impure --expr '
+          let flake = builtins.getFlake ("git+file://" + toString ./.);
+          in (flake.lib.mkHome {
+            system = builtins.currentSystem;
+            username = builtins.getEnv "USER";
+            homeDirectory = builtins.getEnv "HOME";
+            profile = builtins.getEnv "DOTFILES_PROFILE";
+          }).activationPackage'
   mac:plan:
     cmds:
       - python3 scripts/mac_roles.py -- {{.ROLES | default "workstation" | shellQuote}}

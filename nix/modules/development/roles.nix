@@ -1,15 +1,13 @@
-{
-  go = ./go.nix;
-  python = ./python.nix;
+let
+  shared = import ../../home/development/roles.nix;
+  systemRole = _: file: { pkgs, ... }: { environment.systemPackages = import file pkgs; };
+in
+builtins.mapAttrs systemRole shared
+// {
   cpp = ./cpp.nix;
-  rust = ./rust.nix;
   java = ./java.nix;
   dotnet = ./dotnet.nix;
   lua = ./lua.nix;
-  vcs = ./vcs.nix;
-  build = ./build.nix;
-  shell = ./shell.nix;
-  node = ./node.nix;
   typescript = ./typescript.nix;
   protobuf = ./protobuf.nix;
 }
