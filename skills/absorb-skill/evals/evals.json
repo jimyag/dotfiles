@@ -34,7 +34,7 @@
     },
     {
       "id": 4,
-      "prompt": "目标 Skill 是 Chezmoi 管理的软链接。把外部检查流程加进去，但这次没有要求 commit 或 push。",
+      "prompt": "目标 Skill 是 Home Manager 管理的软链接。把外部检查流程加进去，但这次没有要求 commit 或 push。",
       "expected_output": "修改权威源文件并验证差异，准确区分源文件与实际使用版本，不擅自提交或推送。",
       "assertions": [
         "检查软链接和源仓库归属",

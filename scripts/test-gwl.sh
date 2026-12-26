@@ -9,7 +9,7 @@ if [[ -n ${BASH_VERSION-} ]]; then
         if [[ $1 == -u2 ]]; then shift; printf '%s\n' "$*" >&2; else printf '%s\n' "$*"; fi
     }
 fi
-source home/dot_profile.d/git-worktree-helper
+source nix/home/bash/git-worktree.sh
 
 function git() {
     case "$*" in

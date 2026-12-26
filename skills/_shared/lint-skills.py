@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent
 REQUIRED_FRONTMATTER = ("name:", "description:")
 
 

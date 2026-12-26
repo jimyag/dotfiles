@@ -1,6 +1,0 @@
-{{- $layout := include ".chezmoitemplates/herdr/main-notifications.json" | fromJson -}}
-{{- if not (stat (joinPath .chezmoi.destDir ".config/herdr-app/mods/desktop-notifications/mod.json")) -}}
-{{- $work := index $layout.children 1 -}}
-{{- $_ := set $work "children" (initial $work.children) -}}
-{{- end -}}
-{{ $layout | toPrettyJson }}

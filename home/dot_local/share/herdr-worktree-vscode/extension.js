@@ -1,1 +1,0 @@
-../../../../nix/pkgs/vscode/herdr-worktree/extension.js

@@ -44,7 +44,7 @@
 
 - `when_to_use` 会拼进技能描述一起常驻（schema 写的是 "Becomes part of the tool description"），挪过去不省字；Codex 和开放规范都不读它。近义词要么删，要么留在 `description`。
 - 项目没有自己的 `CLAUDE.md` 时，Claude Code 读 `AGENTS.md`（已用根目录暗号实测）。根目录不需要 `CLAUDE.md` 软链接；删除前后都用暗号确认根规则仍会加载。
-- 子目录的 `AGENTS.md` 会在读到该目录下的文件时作为嵌套指令加载。全局规则的源文件如果放在仓库里（例如 chezmoi 的 `home/dot_agents/AGENTS.md`），读技能文件时它会被再加载一遍；用项目 `.claude/settings.json` 的 `claudeMdExcludes` 排除，并用暗号复测。
+- 子目录的 `AGENTS.md` 会在读到该目录下的文件时作为嵌套指令加载。全局规则的源文件如果放在仓库里（例如 `home/agents/AGENTS.md`），读技能文件时它会被再加载一遍；用项目 `.claude/settings.json` 的 `claudeMdExcludes` 排除，并用暗号复测。
 - `.claude/rules/*.md` 的 `paths:` 按读到的文件路径匹配，经软链接的路径也会命中。
 - Claude Code 的 Edit/Write 会拒绝写软链接；Codex 的 `apply_patch` 不会，需要由 PreToolUse hook 拦截。
 - 本机的 link 脚本只给 Cursor 和 Copilot 链接了 skills，没有链接全局规则，所以项目规则里和全局规则重复的句子不删。换了工具组合后重新核对。

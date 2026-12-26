@@ -15,9 +15,9 @@
 
 `pkgs/<软件名>/package.nix` 按软件组织。Helm 4 和 virtctl 在同一个表达式里选择 Linux x86_64 或 Darwin arm64 下载和校验值。系统模块分别使用 NixOS 和 nix-darwin 的选项。微信输入法统一称为 wetype，Linux 的 `lib.mkWeTypeModule` 使用原有 WeTypeX，macOS 可选 `darwinModules.wetype` 使用同名 Cask。已手动安装的设备不要直接重复接管。
 
-`darwinModules.homebrew` 读取 `modules/darwin/Brewfile` 的字面 cask 和 vscode 声明，不执行 Ruby、不自动清理或升级。Fira Code 和 Symbols 字体由 desktop 组合提供。原有 `home/Brewfile` 是兼容链接。
+`darwinModules.homebrew` 直接声明 Cask 和 VS Code 扩展，关闭自动清理和升级。Fira Code 和 Symbols 字体由 desktop 组合提供。
 
-在 Apple Silicon 工作站中，可在 developer 基础上显式导入 `nix/home/development/darwin.nix`。该模块提供常用终端工具、网络及多媒体工具和开发依赖。Codex 和 Claude Code 在 Linux 与 macOS 上共用各自的版本定义，调用方需自行决定是否允许 claude-code 的许可。Herdr 的 Darwin 键位和设置与旧模板共用 `home/.chezmoitemplates/herdr/darwin-*.json`。
+在 Apple Silicon 工作站中，可在 developer 基础上显式导入 `nix/home/development/darwin.nix`。该模块提供常用终端工具、网络及多媒体工具和开发依赖。Codex 和 Claude Code 在 Linux 与 macOS 上共用各自的版本定义，调用方需自行决定是否允许 claude-code 的许可。Herdr 的 Darwin 键位和设置使用 `home/herdr/darwin-*.json`。
 
 ## 目录和用户配置
 
@@ -26,9 +26,9 @@
 - 将 `./nix/home` 加到 Home Manager 的 modules，可管理 Bash 入口、Git 忽略规则、Starship、通用 Shell 函数、cftunnel 和 kdebug-pod。用户和 home.stateVersion 由调用方指定。
 - `home/gnome/command-keys.js` 是可选的 GNOME Shell 50 扩展源码。主机提供扩展元数据并释放 Super+C/V/A/S 后，可用这些组合键发送对应的 Ctrl 快捷键。常见独立终端和 VS Code 使用各自的原生键位。长按右 Ctrl 0.5 秒后移动鼠标选择半屏或四分之一屏，松开应用。
 
-- `pkgs/vscode/herdr-worktree/` 是 Herdr 的 VS Code 按钮所用扩展的源码，随 `vscode-workstation` 安装。Mac 由 Chezmoi 脚本打包安装同一份源码。
+- `pkgs/vscode/herdr-worktree/` 是 Herdr 的 VS Code 按钮所用扩展的源码，随 `vscode-workstation` 安装。Mac 端由调用仓库打包同一份源码。
 
-用户文件和模块按功能放在 `nix/home/`。仓库里的 `home/` 保留兼容链接供 Mac 和其他现有环境使用。修改真实源文件，避免写穿链接。不要把私钥、密码或其他秘密放入 Nix 输入。
+用户文件和模块按功能放在 `nix/home/`。仓库根目录的 `home/` 提供应用原始配置。不要把私钥、密码或其他秘密放入 Nix 输入。
 
 dae 使用 daeuniverse 发布的 Linux x86_64 稳定版，版本和哈希固定在 `pkgs/dae/package.nix`。network 角色只安装命令。由具体主机选择服务方式并在 Store 外提供代理配置。
 
@@ -51,7 +51,7 @@ in {
 | terminal | `console`、`files`、`structuredData`、`batExtras` |
 | desktop | `fonts`、`vscode` 可单选。完整角色另含 GNOME、音频、打印和桌面应用 |
 
-需要 Node.js 和 TypeScript 时同时选择 `node` 和 `typescript`。完整 developer 还提供跨工具的兼容命令 codediff 和 golangci-lint-v2。应用在 `modules/apps/` 维护。personal 和 printing 导出接收 pkgs 的包清单，Home Manager 可直接复用。NixOS 初始化和用户配置均不需要 Chezmoi。
+需要 Node.js 和 TypeScript 时同时选择 `node` 和 `typescript`。完整 developer 还提供跨工具的兼容命令 codediff 和 golangci-lint-v2。应用在 `modules/apps/` 维护。personal 和 printing 导出接收 pkgs 的包清单，Home Manager 可直接复用。
 
 ## 系统角色
 
@@ -112,6 +112,6 @@ wecom-community 使用 pujx233/wecom-linux 发布包内置的 Wine，直接修�
 
 部分软件需要调用方开启非自由软件许可。WeTypeX 模块必须显式传入已同意上游许可的 licensedUser，初始化服务只对这个用户运行。禁止将运行时、账户、词库和 Wine prefix 提交到仓库。
 
-命令行工具随对应角色安装。developer 提供 Ripples、formattag、omnidiff 和 Angular CLI，office 提供飞书和企业微信 CLI。JD 仅用于旧安装入口。发布包版本见 pkgs/cli.nix，Angular 依赖由 pkgs/angular/package-lock.json 固定。
+命令行工具随对应角色安装。developer 提供 Ripples、formattag、omnidiff 和 Angular CLI，office 提供飞书和企业微信 CLI。发布包版本见 pkgs/cli.nix，Angular 依赖由 pkgs/angular/package-lock.json 固定。
 
 Bash 入口按文件加载已安装的 ~/.profile.d 片段，不加载 Zsh 的插件和启动逻辑。系统不写入 VS Code 用户配置。

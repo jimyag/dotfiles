@@ -5,7 +5,7 @@ description: 在新增、更新、更正、删除、同步或检索持久记忆�
 
 # 共享记忆
 
-把可复用的结论保存为独立 Markdown 文件，供 Codex、Claude Code 和其他 Agent 检索。Skill 和脚本由 Chezmoi 管理；运行时记忆单独保存，不写进 dotfiles 仓库。
+把可复用的结论保存为独立 Markdown 文件，供 Codex、Claude Code 和其他 Agent 检索。Skill 和脚本从 dotfiles 仓库部署。运行时记忆单独保存，不写进 dotfiles 仓库。
 
 脚本为本 skill 下的 `scripts/memory.py`，使用 Python 3.10+ 标准库，支持 macOS、Linux；传入项目路径时还需要 Git 来识别仓库和 worktree。下方命令使用默认安装路径；skill 安装在其他位置时，使用实际路径。
 

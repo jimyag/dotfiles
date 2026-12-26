@@ -358,9 +358,6 @@ def check_scripts(skill_dir: Path, body: str) -> list[Finding]:
 
     referenced = {match.rstrip(".,;:)") for match in SCRIPT_PATH_PATTERN.findall(body)}
     local_modules = {path.stem for path in scripts_dir.glob("*.py")}
-    # Chezmoi strips executable_ from target filenames, so source imports use the
-    # target module name (for example executable_camofox_client.py -> camofox_client.py).
-    local_modules.update(name.removeprefix("executable_") for name in tuple(local_modules))
     local_modules.add("scripts")
     for path in sorted(scripts_dir.rglob("*")):
         if not path.is_file() or path.suffix not in {".py", ".sh", ".js", ".ts", ".rb"}:
