@@ -9,15 +9,29 @@
   bubblewrap,
   versionCheckHook,
 }:
+let
+  releases = {
+    x86_64-linux = {
+      platform = "linux-x64";
+      vendor = "x86_64-unknown-linux-musl";
+      hash = "sha256-I3zkcwZlklxNSdhw2vOiZgWiT9xgmHq8k5xHCFq0RXE=";
+    };
+    aarch64-darwin = {
+      platform = "darwin-arm64";
+      vendor = "aarch64-apple-darwin";
+      hash = "sha256-0aztoTINXvlb5VnZd0Xl08kDSYk3fwhA76O9azxcDpQ=";
+    };
+  };
+  release = releases.${stdenvNoCC.hostPlatform.system};
+in
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "codex";
   version = "0.180.0";
   src = fetchurl {
-    url = "https://registry.npmjs.org/@openai/codex/-/codex-${finalAttrs.version}-linux-x64.tgz";
-    hash = "sha256-I3zkcwZlklxNSdhw2vOiZgWiT9xgmHq8k5xHCFq0RXE=";
+    url = "https://registry.npmjs.org/@openai/codex/-/codex-${finalAttrs.version}-${release.platform}.tgz";
+    inherit (release) hash;
   };
-  nativeBuildInputs = [
-    autoPatchelfHook
+  nativeBuildInputs = lib.optional stdenvNoCC.hostPlatform.isLinux autoPatchelfHook ++ [
     makeWrapper
     installShellFiles
   ];
@@ -26,7 +40,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     runHook preInstall
     # Keep the vendor layout for the code-mode and voice helpers.
     mkdir -p "$out"
-    cp -r vendor/x86_64-unknown-linux-musl/. "$out/"
+    cp -r vendor/${release.vendor}/. "$out/"
     installShellCompletion --cmd codex \
       --bash <($out/bin/codex completion bash) \
       --fish <($out/bin/codex completion fish) \
@@ -35,17 +49,14 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   '';
   postFixup = ''
     wrapProgram "$out/bin/codex" --prefix PATH : ${
-      lib.makeBinPath [
-        ripgrep
-        bubblewrap
-      ]
+      lib.makeBinPath ([ ripgrep ] ++ lib.optional stdenvNoCC.hostPlatform.isLinux bubblewrap)
     }
   '';
   doInstallCheck = true;
   nativeInstallCheckInputs = [ versionCheckHook ];
   meta = {
     mainProgram = "codex";
-    platforms = [ "x86_64-linux" ];
+    platforms = builtins.attrNames releases;
     license = lib.licenses.asl20;
   };
 })

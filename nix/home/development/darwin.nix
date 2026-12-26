@@ -1,0 +1,103 @@
+{ pkgs, ... }:
+let
+  cli = pkgs.callPackage ../../pkgs/cli.nix { };
+in
+{
+  home.packages = with pkgs; [
+    # Additional tools used alongside the shared developer and desktop profiles.
+    bash-completion
+    bat-extras.batdiff
+    bat-extras.batgrep
+    bat-extras.batman
+    bat-extras.batpipe
+    bat-extras.batwatch
+    bat-extras.prettybat
+    bzip2
+    coreutils
+    fastfetch
+    gawk
+    getopt
+    gnused
+    hstr
+    tldr
+    tmux
+    vim
+    zellij
+    btop
+    nushell
+    act
+    chart-testing
+    cloudflared
+    croc
+    curl
+    fail2ban
+    httpie
+    ifstat-legacy
+    iperf3
+    iproute2mac
+    mtr
+    nexttrace
+    pv
+    qemu
+    s3cmd
+    samba
+    socat
+    inetutils
+    trivy
+    unbound
+    websocat
+    wget
+    actionlint
+    dive
+    kubebuilder
+    smartmontools
+    kubernetes-controller-tools
+    mihomo
+    gnupg
+    duckdb
+    ffmpeg
+    libaom
+    libavif
+    libtiff
+    libwebp
+    gd
+    gdk-pixbuf
+    netpbm
+    harfbuzz
+    pango
+    librsvg
+    graphviz
+    lcms2
+    imagemagick
+    libjxl
+    pandoc
+    poppler
+    resvg
+    hugo
+    yt-dlp
+    glib
+    appstream
+    libgit2
+    freetype
+    gnutls
+    gtk4
+    libadwaita
+    libiconv
+    binutils
+    create-dmg
+    gcc
+    guile
+    protobuf
+    protoc-gen-go
+    protoc-gen-go-grpc
+    protoc-gen-go-vtproto
+    lua
+    (lib.lowPrio luajit)
+    libzip
+    oniguruma
+    cli.formattag
+    (lib.lowPrio python314)
+    (callPackage ../../pkgs/codex/package.nix { })
+    (callPackage ../../pkgs/claude-code/package.nix { })
+  ];
+}

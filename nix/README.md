@@ -15,7 +15,9 @@
 
 `pkgs/<软件名>/package.nix` 按软件组织。Helm 4 和 virtctl 在同一个表达式里选择 Linux x86_64 或 Darwin arm64 下载和校验值。系统模块分别使用 NixOS 和 nix-darwin 的选项。微信输入法统一称为 wetype，Linux 的 `lib.mkWeTypeModule` 使用原有 WeTypeX，macOS 可选 `darwinModules.wetype` 使用同名 Cask。已手动安装的设备不要直接重复接管。
 
-`darwinModules.homebrew` 只读取 `modules/darwin/Brewfile` 中的字面 cask 声明，不执行 Ruby、不自动清理或升级。原有 `home/Brewfile` 是兼容链接。
+`darwinModules.homebrew` 读取 `modules/darwin/Brewfile` 的字面 cask 和 vscode 声明，不执行 Ruby、不自动清理或升级。Fira Code 和 Symbols 字体由 desktop 组合提供。原有 `home/Brewfile` 是兼容链接。
+
+在 Apple Silicon 工作站中，可在 developer 基础上显式导入 `nix/home/development/darwin.nix`。该模块提供常用终端工具、网络及多媒体工具和开发依赖。Codex 和 Claude Code 在 Linux 与 macOS 上共用各自的版本定义，调用方需自行决定是否允许 claude-code 的许可。Herdr 的 Darwin 键位和设置与旧模板共用 `home/.chezmoitemplates/herdr/darwin-*.json`。
 
 ## 目录和用户配置
 
