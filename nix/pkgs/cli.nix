@@ -118,21 +118,6 @@ let
           "https://github.com/jimyag/ai-token-exporter/releases/download/v0.2.1/ai-token-exporter_darwin_arm64.tar.gz"
           "b6e8ae75ab14b2a6f58095889ae4d876c079f5841f5c5fc5fdf5e70416f4abb8"
           "ai-token-exporter";
-      pi =
-        runCommand "pi-1.3.0"
-          {
-            src = fetchurl {
-              url = "https://github.com/earendil-works/pi/releases/download/v1.3.0/pi-darwin-arm64.tar.gz";
-              sha256 = "1f9ae61cdeae04dd68caf1a1e8ab8ec9b292062f6ccb3252e0a9cbe93b5b16f1";
-            };
-            meta.platforms = [ "aarch64-darwin" ];
-          }
-          ''
-            mkdir -p "$out/bin" "$out/libexec"
-            tar -xzf "$src" -C "$out/libexec"
-            test -x "$out/libexec/pi/pi"
-            ln -s "$out/libexec/pi/pi" "$out/bin/pi"
-          '';
     };
   };
 in
