@@ -11,7 +11,6 @@ let
 in
 {
   inherit (cli)
-    jd
     ripples
     lark-cli
     wecom-cli

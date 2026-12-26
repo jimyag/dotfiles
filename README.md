@@ -2,7 +2,7 @@
 
 公开仓库可以独立构建 Home Manager 用户环境。在已启用 Flakes 的 Git 检出中运行 `task home:build PROFILE=server`，只构建并打印路径。其他可选组合为 `base`、`developer`、`desktop`。配置范围见 [Nix 模块](nix/README.md)。
 
-原有 Chezmoi、macOS 和普通 Linux 安装入口仍然可用。运行安装脚本会修改环境，预览新配置时请使用上面的构建命令。
+[公开服务器安装](docs/installation.md#公开服务器用户环境) 使用 `bash install.sh --profile server --plan` 预览，去掉 `--plan` 激活。原有 Chezmoi、macOS 和普通 Linux 安装入口仍然可用。运行安装脚本会修改环境，预览新配置时请使用上面的构建命令。
 
 ## 仓库功能
 

@@ -2,7 +2,7 @@
 
 ## 独立构建
 
-公开 Flake 只需公开仓库。使用 Git 检出、已启用 Flakes 的 Nix 和 Task，在普通用户下运行 `task home:build PROFILE=server`。它按当前用户、主目录和平台调用 `lib.mkHome`，不激活用户代，也不改登录 Shell。输出路径用于检查 `home-files` 和 `home-path`。
+公开 Flake 只需公开仓库。使用 Git 检出、已启用 Flakes 的 Nix 和 Task，在普通用户下运行 `task home:build PROFILE=server`。它按当前用户、主目录和平台调用 `lib.mkHome`，不激活用户代，也不改登录 Shell。`task home:diff` 试运行，`task home:switch` 激活，`task home:verify` 核对当前代和链接，`task home:rollback` 调用 Home Manager 回退上一代。每次指定相同 PROFILE，默认 server。输出路径用于检查 `home-files` 和 `home-path`。
 
 - `base` 提供 Bash、ble.sh、Git、Starship、fzf、zoxide 和基础命令。
 - `server` 加入文件处理和网络诊断工具，不配置系统服务、SSH 授权和防火墙。
@@ -60,7 +60,7 @@ in {
 | 角色 | 主要用途 |
 | --- | --- |
 | base | Bash、Neovim、Git 和系统管理 |
-| terminal | 搜索、压缩、进程查看、tmux、Zellij、Nushell |
+| terminal | 搜索、压缩、进程查看、tmux、Nushell |
 | developer | Go、Rust、Python、Node、C/C++、Java、.NET、Lua、Jujutsu |
 | operations | Kubernetes、容器、备份、网络诊断和对象存储 |
 | data | PostgreSQL 17、SQLite、Redis、DuckDB、MongoDB Database Tools |
@@ -112,6 +112,6 @@ wecom-community 使用 pujx233/wecom-linux 发布包内置的 Wine，直接修�
 
 部分软件需要调用方开启非自由软件许可。WeTypeX 模块必须显式传入已同意上游许可的 licensedUser，初始化服务只对这个用户运行。禁止将运行时、账户、词库和 Wine prefix 提交到仓库。
 
-命令行工具随对应角色安装。terminal 提供 JD，developer 提供 Ripples、formattag、omnidiff 和 Angular CLI，office 提供飞书和企业微信 CLI。JD 不会自动管理 Nix 安装的软件。发布包版本见 pkgs/cli.nix，Angular 依赖由 pkgs/angular/package-lock.json 固定。
+命令行工具随对应角色安装。developer 提供 Ripples、formattag、omnidiff 和 Angular CLI，office 提供飞书和企业微信 CLI。JD 仅用于旧安装入口。发布包版本见 pkgs/cli.nix，Angular 依赖由 pkgs/angular/package-lock.json 固定。
 
 Bash 入口按文件加载已安装的 ~/.profile.d 片段，不加载 Zsh 的插件和启动逻辑。系统不写入 VS Code 用户配置。

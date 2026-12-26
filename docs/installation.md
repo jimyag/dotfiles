@@ -8,6 +8,19 @@
 
 角色标注直接写在 `home/Brewfile`、`home/dot_config/jd/macos-tools` 和 `home/dot_config/jd/npm-tools` 的 `# role: 名称` 分段中。同一个软件只声明一次。现有整机恢复仍读取完整清单，不按角色过滤。
 
+## 公开服务器用户环境
+
+已安装 Nix 的 Debian 或 Ubuntu 上，以目标用户运行已审阅的 `bash install.sh --profile server --plan` 预览。去掉 `--plan` 后才激活。通过 `WORKSTATION_REV` 指定公开仓库的完整提交号。脚本首次检出到 `~/src/github.com/jimyag/dotfiles`，已有检出保持在当前提交，有改动或提交号不匹配时停止。也可以在公开仓库执行下面的命令。
+
+```bash
+task diff PROFILE=server
+task switch PROFILE=server
+task verify PROFILE=server
+task rollback
+```
+
+`base`、`developer` 和 `desktop` 也可单独选择。该入口不需要私仓或 sudo，不运行 Chezmoi、apt、jd 和服务器初始化脚本，不改 sshd、防火墙和登录 Shell。切换前先处理与已有 Bash 文件的冲突。回滚需要已有的上一代，首次接管保留原配置。无参数的旧入口仍为 Chezmoi 恢复流程。
+
 ## NixOS
 
 使用 `WORKSTATION_REV` 指定私仓完整提交号，建议同时固定引导脚本的公开提交。已有仓库与指定提交不一致时会停止。私仓采用稀疏检出，GitHub 设备登录仍需有私仓访问权限。

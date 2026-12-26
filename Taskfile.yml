@@ -2,18 +2,19 @@ version: '3'
 
 tasks:
   home:build:
-    env:
-      DOTFILES_PROFILE: '{{.PROFILE | default "server"}}'
-    cmds:
-      - |
-        nix build --no-link --print-out-paths --impure --expr '
-          let flake = builtins.getFlake ("git+file://" + toString ./.);
-          in (flake.lib.mkHome {
-            system = builtins.currentSystem;
-            username = builtins.getEnv "USER";
-            homeDirectory = builtins.getEnv "HOME";
-            profile = builtins.getEnv "DOTFILES_PROFILE";
-          }).activationPackage'
+    cmds: ['python3 -B nix/home/manage.py build --profile {{.PROFILE | default "server" | shellQuote}}']
+  home:diff:
+    aliases: [diff]
+    cmds: ['python3 -B nix/home/manage.py diff --profile {{.PROFILE | default "server" | shellQuote}}']
+  home:switch:
+    aliases: [init, switch]
+    cmds: ['python3 -B nix/home/manage.py switch --profile {{.PROFILE | default "server" | shellQuote}}']
+  home:verify:
+    aliases: [verify]
+    cmds: ['python3 -B nix/home/manage.py verify --profile {{.PROFILE | default "server" | shellQuote}}']
+  home:rollback:
+    aliases: [rollback]
+    cmds: ['python3 -B nix/home/manage.py rollback --profile {{.PROFILE | default "server" | shellQuote}}']
   mac:plan:
     cmds:
       - python3 scripts/mac_roles.py -- {{.ROLES | default "workstation" | shellQuote}}

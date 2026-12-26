@@ -14,11 +14,45 @@ Help:
   curl -fsSL https://dotfiles.jimyag.com | bash -s -- --help
 
 Options:
+  --profile server|base|developer|desktop [--plan]  Public user profile, requires Nix.
   --private --host NAME [--profile workstation]   Restore a NixOS workstation.
   --cnb         Download jd and its release binaries (including chezmoi) from CNB.
   SET_HOSTNAME   Linux hostname.
 EOF
 }
+
+if [[ ${1:-} == --profile ]]; then
+  [[ $EUID != 0 ]] || { echo "Run as your normal user." >&2; exit 1; }
+  profile=${2:?missing profile}
+  case "$profile" in server|base|developer|desktop) ;; *) print_usage >&2; exit 2 ;; esac
+  action=switch
+  if [[ $# == 3 && $3 == --plan ]]; then action=diff
+  elif [[ $# != 2 ]]; then print_usage >&2; exit 2; fi
+  command -v nix >/dev/null || { echo "Install Nix first." >&2; exit 1; }
+  export profile action WORKSTATION_REV
+  public_home() {
+    set -euo pipefail
+    repo="$HOME/src/github.com/jimyag/dotfiles"
+    url=https://github.com/jimyag/dotfiles.git
+    [[ -z ${WORKSTATION_REV:-} || $WORKSTATION_REV =~ ^[0-9a-f]{40}$ ]] || exit 2
+    if [[ ! -e "$repo" && ! -L "$repo" ]]; then
+      git clone "$url" "$repo"
+      if [[ -n ${WORKSTATION_REV:-} ]]; then git -C "$repo" checkout --detach "$WORKSTATION_REV"; fi
+    fi
+    cd "$repo"
+    [[ $(pwd -P) == "$repo" && $(git rev-parse --show-toplevel) == "$repo" ]] || exit 1
+    case $(git remote get-url origin) in
+      "$url"|git@github.com:jimyag/dotfiles.git) ;;
+      *) echo "Unexpected public repository" >&2; exit 1 ;;
+    esac
+    [[ -z ${WORKSTATION_REV:-} || $(git rev-parse HEAD) == "$WORKSTATION_REV" ]] || exit 1
+    [[ -z $(git status --porcelain) ]] || { echo "Review local changes first." >&2; exit 1; }
+    exec python3 -B nix/home/manage.py "$action" --profile "$profile"
+  }
+  if command -v git >/dev/null && command -v python3 >/dev/null; then public_home; fi
+  exec nix --extra-experimental-features 'nix-command flakes' shell nixpkgs#git nixpkgs#python3 \
+    -c bash -c "$(declare -f public_home); public_home"
+fi
 
 if [[ $(uname -s) == Linux && -r /etc/os-release ]] && grep -Eq '^ID="?nixos"?$' /etc/os-release; then
   case "${1:-}" in
@@ -74,6 +108,9 @@ if [[ $(uname -s) == Linux && -r /etc/os-release ]] && grep -Eq '^ID="?nixos"?$'
   fi
   [[ -f Taskfile.yml ]] || { echo "Incomplete workstation checkout: $repo" >&2; exit 1; }
   git -c submodule.public_dotfiles.url=https://github.com/jimyag/dotfiles.git submodule update --init --checkout public_dotfiles
+  if [[ -f nix/profiles/private.json && $(git config --bool core.sparseCheckout) == true ]]; then
+    python3 -B -m cli.hosts "$host" --apply
+  fi
   umask "$original_umask"
   exec task init HOST="$host" PROFILE="$profile" </dev/tty
 BOOT

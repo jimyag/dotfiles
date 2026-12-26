@@ -1,7 +1,6 @@
 { pkgs, ... }: {
   environment.systemPackages = with pkgs; [
     zoxide
-    zellij
     btop
     fastfetch
     tldr
@@ -9,6 +8,5 @@
     tmux
     nushell
     hstr
-    jd
   ];
 }

@@ -31,6 +31,7 @@
             profiles.${profile}
             {
               home = {
+                file.".config/dotfiles/profile".text = profile;
                 inherit username homeDirectory;
                 stateVersion = "26.05";
               };

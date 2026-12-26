@@ -37,10 +37,6 @@ let
           "https://github.com/jimyag/ai-token-exporter/releases/download/v0.2.1/ai-token-exporter_linux_amd64.tar.gz"
           "160440d965e3db24ff2b6567c6fe8fb5a78db21c39c35bb455da05b098514232"
           "ai-token-exporter";
-      jd =
-        binary "jd" "0.5.0" "https://github.com/jimyag/jd/releases/download/v0.5.0/jd_0.5.0_linux_amd64"
-          "92d80671d5525268123da1534932e4e8d2312ee4eb041231557684b2ff4f5cb8"
-          null;
       ripples =
         binary "ripples" "0.3.4"
           "https://github.com/jimyag/ripples/releases/download/v0.3.4/ripples_linux_amd64"
