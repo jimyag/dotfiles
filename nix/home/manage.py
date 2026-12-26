@@ -3,6 +3,7 @@
 import argparse
 import os
 import pwd
+import re
 import subprocess
 from pathlib import Path
 
@@ -10,11 +11,26 @@ ROOT = Path(__file__).resolve().parents[2]
 HOME = Path.home()
 STATE = Path(os.environ.get("XDG_STATE_HOME", HOME / ".local/state"))
 CURRENT = STATE / "home-manager/gcroots/current-home"
+PROFILE = STATE / "nix/profiles/home-manager"
 MARKER = ".config/dotfiles/profile"
 
 
 def public(generation):
     return (generation / "home-files" / MARKER).is_file()
+
+
+def previous():
+    match = re.fullmatch(r"home-manager-(\d+)-link", PROFILE.readlink().name)
+    if not match:
+        raise SystemExit("Unexpected Home Manager profile link")
+    number = int(match[1])
+    generations = {
+        int(m[1]): link for link in PROFILE.parent.glob("home-manager-*-link")
+        if (m := re.fullmatch(r"home-manager-(\d+)-link", link.name)) and int(m[1]) < number
+    }
+    if not generations or not public(generations[max(generations)]):
+        raise SystemExit("No previous public generation to roll back to")
+    return generations[max(generations)].resolve(strict=True)
 
 
 def main():
@@ -30,12 +46,22 @@ def main():
     if args.action in ("switch", "rollback"):
         if HOME != Path(account.pw_dir):
             parser.error("Unexpected home directory")
-        if CURRENT.is_symlink() and not public(CURRENT):
-            parser.error("An unrelated Home Manager generation is active")
+        if any(os.path.lexists(p) for p in (CURRENT, PROFILE)):
+            if not public(CURRENT) or CURRENT.resolve() != PROFILE.resolve():
+                parser.error("Unrelated or inconsistent Home Manager generation")
     if args.action == "rollback":
         if not public(CURRENT):
             parser.error("No public generation to roll back")
-        subprocess.run([CURRENT / "home-path/bin/home-manager", "switch", "--rollback"], check=True)
+        old = CURRENT.resolve(strict=True)
+        target = previous()
+        subprocess.run([target / "activate"], env=dict(os.environ, DRY_RUN="1"), check=True)
+        try:
+            subprocess.run([old / "home-path/bin/home-manager", "switch", "--rollback"], check=True)
+            if CURRENT.resolve() != target or PROFILE.resolve() != target:
+                raise RuntimeError("Unexpected Home Manager rollback target")
+        except (subprocess.CalledProcessError, RuntimeError, KeyboardInterrupt):
+            subprocess.run([old / "activate"], check=True)
+            raise
         return
     expr = """
       let flake = builtins.getFlake ("git+file://" + toString ./.);
@@ -58,7 +84,7 @@ def main():
         return
     if args.action == "switch":
         subprocess.run([generation / "activate"], check=True)
-    if CURRENT.resolve() != generation:
+    if CURRENT.resolve() != generation or PROFILE.resolve() != generation:
         raise SystemExit("Active generation does not match the requested profile")
     files = (generation / "home-files").resolve()
     for path in files.rglob("*"):

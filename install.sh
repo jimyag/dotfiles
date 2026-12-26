@@ -102,7 +102,7 @@ if [[ $(uname -s) == Linux && -r /etc/os-release ]] && grep -Eq '^ID="?nixos"?$'
   else
     [[ -z ${WORKSTATION_REV:-} || $(git rev-parse HEAD) == "$WORKSTATION_REV" ]] || exit 1
     git diff --quiet HEAD -- scripts/nixos-sparse public_dotfiles || { echo 'Review sparse checkout or submodule changes first' >&2; exit 1; }
-    if [[ $(git config --bool core.sparseCheckout) == true ]]; then
+    if [[ ! -f nix/profiles/private.json && $(git config --bool core.sparseCheckout) == true ]]; then
       git show HEAD:scripts/nixos-sparse | git sparse-checkout set --no-cone --stdin
     fi
   fi
