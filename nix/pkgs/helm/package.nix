@@ -7,18 +7,18 @@ let
   targets = {
     x86_64-linux = {
       name = "linux-amd64";
-      sha256 = "0403a88ae20913d11b10a2467b50087721fea7581736da6b9d3992f5357fe54b";
+      sha256 = "6cdf79e68da335e67f615c89c9ff090ff4733dbfef5ee8fd5f93ffbdd7460656";
     };
     aarch64-darwin = {
       name = "darwin-arm64";
-      sha256 = "6b4e61c8cd27d99e5a801e63ff25dd5c70b36875c2cd659d3e9ce6b76fc23198";
+      sha256 = "f9159afca8952e25e7fd4f9b74b07cb402b11a6c38c5366f930cfd2ef27f5462";
     };
   };
   target = targets.${stdenvNoCC.hostPlatform.system};
 in
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "helm";
-  version = "4.3.1";
+  version = "4.3.3";
   src = fetchurl {
     url = "https://get.helm.sh/helm-v${finalAttrs.version}-${target.name}.tar.gz";
     inherit (target) sha256;

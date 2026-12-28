@@ -93,11 +93,11 @@ let
 in
 stdenv.mkDerivation (finalAttrs: {
   pname = "wecom";
-  version = "5.0.13.8035-12";
+  version = "5.0.13.8035-13";
 
   src = fetchurl {
     url = "https://github.com/pujx233/wecom-linux/releases/download/v${finalAttrs.version}/com.qq.wecom.spark_${finalAttrs.version}_amd64.deb";
-    sha256 = "e6d61d0a109253a03ac2a3d1ba96c8fd5446e20d0bb50523e85b0213e2724b69";
+    sha256 = "031208642c6b05acaf3d095e4f32c7db88671e9c77421871ec1ac38d3ae4fc54";
   };
 
   nativeBuildInputs = [

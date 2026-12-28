@@ -58,16 +58,16 @@ vscode-with-extensions.override {
       {
         publisher = "astral-sh";
         name = "ty";
-        version = "2026.48.0";
+        version = "2026.136.0";
         arch = "linux-x64";
-        sha256 = "db30a54346f567420ddefbb3846a2008be58cc60f5c22ced2a72076e51ef412a";
+        sha256 = "a7c6744ade0fcd048ff15133e9e2c49ff2cf15a560537e6ace091e77c2adaf33";
       }
       {
         publisher = "typescriptteam";
         name = "native-preview";
-        version = "0.20260706.1";
+        version = "1.1.0";
         arch = "linux-x64";
-        sha256 = "eb25acd7219b180483f3ec4f70fe462ecddf008ae81cf5b200dc95e8052d12e3";
+        sha256 = "cf5e4afb061729c56eb4ae85ec2233050c186efa70c175c32305574b8bff0a52";
       }
     ];
 }

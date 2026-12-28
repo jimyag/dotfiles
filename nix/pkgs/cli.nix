@@ -43,26 +43,26 @@ let
           "4e1071809923bfc4f1f475565d6682e93d8298f9de1d6d78654c780642e43365"
           null;
       lark-cli =
-        binary "lark-cli" "1.0.98"
-          "https://github.com/larksuite/cli/releases/download/v1.0.98/lark-cli-1.0.98-linux-amd64.tar.gz"
-          "4a12dcb7a0aab25986d8bcd046cb45b08278531a9aac3a12b53cf3d94738fe80"
+        binary "lark-cli" "1.0.102"
+          "https://github.com/larksuite/cli/releases/download/v1.0.102/lark-cli-1.0.102-linux-amd64.tar.gz"
+          "4cc1d7b6b9c24421ee6a4e16341928640e3d007251b55437c0070e4d53b3d28a"
           "lark-cli";
       wecom-cli =
-        binary "wecom-cli" "1.3.4"
-          "https://registry.npmjs.org/@wecom/cli-linux-x64/-/cli-linux-x64-1.3.4.tgz"
-          "d3abb09509d2f786e5dbfde40f8c8469fcdcde8b491a37a9be3a23af85875cf9"
+        binary "wecom-cli" "1.3.6"
+          "https://registry.npmjs.org/@wecom/cli-linux-x64/-/cli-linux-x64-1.3.6.tgz"
+          "4c895275b054ae876b38424956b288325d2f5c5e375c7329afc07bde358ddbb8"
           "package/bin/wecom-cli";
       omnidiff =
-        binary "omnidiff" "0.2.0"
-          "https://github.com/ivankovic/omnidiff/releases/download/v0.2.0/omnidiff-x86_64-unknown-linux-musl.tar.gz"
-          "0d8dd41676963a376100b3149c3210e1c0f4f52f7a15d44bd6e90e463e8d2c1b"
+        binary "omnidiff" "0.8.0"
+          "https://github.com/ivankovic/omnidiff/releases/download/v0.8.0/omnidiff-x86_64-unknown-linux-musl.tar.gz"
+          "02f5324ddb146b1ac9500df268095765b6a69b293a2e053920725705ccbf8843"
           "omnidiff";
     };
     aarch64-darwin = {
       lark-cli =
-        binary "lark-cli" "1.0.98"
-          "https://github.com/larksuite/cli/releases/download/v1.0.98/lark-cli-1.0.98-darwin-arm64.tar.gz"
-          "ee4a3209bbf8b74ea5c00a07d0da89b79f5e7f6abfd518a8b2d78a7a4f7e3f40"
+        binary "lark-cli" "1.0.102"
+          "https://github.com/larksuite/cli/releases/download/v1.0.102/lark-cli-1.0.102-darwin-arm64.tar.gz"
+          "617b9463383cf9b66ec45f5c9b14c4b5a159481083b7e081cc9e38ce2e5e61e9"
           "lark-cli";
       ripples =
         binary "ripples" "0.3.4"
