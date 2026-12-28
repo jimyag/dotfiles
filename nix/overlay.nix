@@ -31,6 +31,19 @@ in
     else
       prev.snipaste;
   magpie-app = (magpie.overlays.default final prev).magpie;
+  # Fcitx's XIM server in 1.0.9 can stop returning keys to a client for good (fcitx/xcb-imdkit#17).
+  # Drop this once the pinned nixpkgs ships 1.0.10 or later.
+  xcb-imdkit = prev.xcb-imdkit.overrideAttrs (
+    finalAttrs: _: {
+      version = "1.0.11";
+      src = final.fetchFromGitHub {
+        owner = "fcitx";
+        repo = "xcb-imdkit";
+        rev = finalAttrs.version;
+        hash = "sha256-yREbXFt+O1v4y3iYjhmecQWDWA/2UufjjwwaQoEUqZA=";
+      };
+    }
+  );
   wecom-community = final.callPackage ./pkgs/wecom/package.nix { };
   fcitx5-wetypex = final.callPackage ./pkgs/wetype/package.nix {
     upstream = (wetypex.overlays.default final prev).fcitx5-wetypex;
