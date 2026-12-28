@@ -25,6 +25,11 @@ in
   helm4 = final.callPackage ./pkgs/helm/package.nix { };
   virtctl = final.callPackage ./pkgs/virtctl/package.nix { };
   herdr = final.callPackage ./pkgs/herdr/package.nix { };
+  snipaste =
+    if final.stdenv.hostPlatform.system == "x86_64-linux" then
+      final.callPackage ./pkgs/snipaste/package.nix { }
+    else
+      prev.snipaste;
   magpie-app = (magpie.overlays.default final prev).magpie;
   wecom-community = final.callPackage ./pkgs/wecom/package.nix { };
   fcitx5-wetypex = final.callPackage ./pkgs/wetype/package.nix {

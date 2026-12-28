@@ -110,6 +110,10 @@ magpie-app 复用上游桌面包。fcitx5-wetypex 基于上游 Overlay，保留�
 
 wecom-community 使用 pujx233/wecom-linux 发布包内置的 Wine，直接修补动态库路径，保留独立的 `$XDG_DATA_HOME/wecom-community` 数据目录（默认 `~/.local/share/wecom-community`）。升级时先退出企业微信。验证新版本用空的用户目录和独立图形会话，避免改变在用的 prefix。
 
+在 x86_64 Linux 上，Overlay 使用 Snipaste 2.11.3 修复 Plasma 6.5 的图片剪贴板问题。仓库仅提供打包定义，构建时从官网下载并校验 AppImage。需要允许非自由软件。
+
+Plasma 6 下可用 `import ./modules/desktop/hold-tiling.nix { inherit pkgs; }` 取得分屏监听命令。在活动且未锁定的桌面会话中与 xremap 一起运行，进程需要读取 xremap 虚拟键盘、访问用户会话总线，并能调用 `busctl`。单独长按右 Ctrl 半秒，移动鼠标选择半屏或四分之一屏，松开应用。中心切换最大化与还原。锁屏或退出时应停止监听进程和 xremap。
+
 部分软件需要调用方开启非自由软件许可。WeTypeX 模块必须显式传入已同意上游许可的 licensedUser，初始化服务只对这个用户运行。禁止将运行时、账户、词库和 Wine prefix 提交到仓库。
 
 命令行工具随对应角色安装。developer 提供 Ripples、formattag、omnidiff 和 Angular CLI，office 提供飞书和企业微信 CLI。发布包版本见 pkgs/cli.nix，Angular 依赖由 pkgs/angular/package-lock.json 固定。
