@@ -180,6 +180,26 @@ stdenv.mkDerivation (finalAttrs: {
     substituteInPlace "$scripts/display_geometry.py" \
       --replace-fail 'libXrandr.so.2' '${lib.getLib libxrandr}/lib/libXrandr.so.2'
 
+    # New messages must not blink the tray icon or highlight the taskbar entry. Wine blinks by
+    # replacing IconPixmap, which Plasma ignores when IconName is set, so publish a fixed IconName
+    # in place of Category. Renaming the X11 atom makes KWin ignore requests for attention.
+    ${lib.getExe python3} - "$app/wine/lib/wine/x86_64-unix/winex11.so" <<'EOF'
+    import pathlib
+    import sys
+
+    path = pathlib.Path(sys.argv[1])
+    data = path.read_bytes()
+    for old, new in [
+        (b"\0Category\0ApplicationStatus\0", b"\0IconName\0wecom".ljust(28, b"\0")),
+        (b"\0AttentionIconName\0", b"\0AttentionCategory\0"),
+        (b"\0_NET_WM_STATE_DEMANDS_ATTENTION\0", b"\0_WECOM_IGNORE_DEMANDS_ATTENTION\0"),
+    ]:
+        if data.count(old) != 1 or len(old) != len(new):
+            sys.exit(f"winex11.so changed: {old!r}")
+        data = data.replace(old, new)
+    path.write_bytes(data)
+    EOF
+
     # Debian uses a different SONAME for libpcap 1.x.
     patchelf --replace-needed libpcap.so.0.8 libpcap.so.1 "$app/wine/lib/wine/x86_64-unix/wpcap.so"
 
