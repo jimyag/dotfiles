@@ -38,19 +38,18 @@ stdenvNoCC.mkDerivation (finalAttrs: {
   dontStrip = true;
   installPhase = ''
     runHook preInstall
-    # Keep the vendor layout for the code-mode and voice helpers.
-    mkdir -p "$out"
-    cp -r vendor/${release.vendor}/. "$out/"
+    # The daemon checks that the manifest entrypoint is the running executable.
+    mkdir -p "$out/libexec"
+    cp -r vendor/${release.vendor} "$out/libexec/codex"
+    makeWrapper "$out/libexec/codex/bin/codex" "$out/bin/codex" --prefix PATH : ${
+      lib.makeBinPath ([ ripgrep ] ++ lib.optional stdenvNoCC.hostPlatform.isLinux bubblewrap)
+    }
+    ln -s ../libexec/codex/bin/codex-code-mode-host "$out/bin/codex-code-mode-host"
     installShellCompletion --cmd codex \
       --bash <($out/bin/codex completion bash) \
       --fish <($out/bin/codex completion fish) \
       --zsh <($out/bin/codex completion zsh)
     runHook postInstall
-  '';
-  postFixup = ''
-    wrapProgram "$out/bin/codex" --prefix PATH : ${
-      lib.makeBinPath ([ ripgrep ] ++ lib.optional stdenvNoCC.hostPlatform.isLinux bubblewrap)
-    }
   '';
   doInstallCheck = true;
   nativeInstallCheckInputs = [ versionCheckHook ];
