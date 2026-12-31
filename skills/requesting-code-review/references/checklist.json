@@ -1,0 +1,221 @@
+{
+  "self": {
+    "rules": ["REQ-02", "REQ-03", "FLOW-01", "FLOW-04", "FLOW-05", "COR-01", "COR-02", "COR-03", "COR-04", "COR-07", "SIMP-01", "SIMP-04", "SIMP-06", "SIMP-07", "TEST-01", "TEST-04"],
+    "groups": ["GO", "JAVA", "PY", "TS", "UI", "CI"]
+  },
+  "groups": [
+    {"id": "REQ", "title": "范围、需求与审查准备", "when": "always", "any_evidence": true,
+     "refs": ["review-preflight.md#目标与需求", "review-preflight.md#完整性", "review-preflight.md#双轴与反证", "review-preflight.md#场景契约", "evidence-protocol.md#Diff 快照与覆盖", "evidence-protocol.md#范围与可信上下文"],
+     "rules": [
+      ["REQ-01", "已找到需求来源（用户请求、Issue 及其评论、PR 描述、设计文档），以最后确认的版本为准。"],
+      ["REQ-02", "逐条对照需求：没有缺失、只做一半或做错的行为。"],
+      ["REQ-03", "每个变更文件、配置项、依赖和公开接口都能追溯到需求，没有范围漂移。"],
+      ["REQ-04", "PR 描述、提交信息与实际差异一致；没有描述时核对用户请求与差异。"],
+      ["REQ-05", "已收集变更文件所在各级目录的 AGENTS.md、CLAUDE.md，差异没有违反作用于该文件的规则。"],
+      ["REQ-06", "存在 test-scenarios.md 时，受影响行为都能映射到场景，covered 场景有真实证据。"],
+      ["REQ-07", "修复一类问题时搜索过同类写法，没有遗漏会复现同一问题的位置。"]
+     ]},
+    {"id": "FLOW", "title": "数据流、调用方与兼容", "when": "always",
+     "refs": ["evidence-protocol.md#变更前后对照", "evidence-protocol.md#Diff 解读", "evidence-protocol.md#异常场景的可达性", "code-quality.md#回归风险", "code-quality.md#废弃与迁移"],
+     "rules": [
+      ["FLOW-01", "从差异反查了全部受影响的调用方，包括差异之外仍使用共享逻辑的入口。"],
+      ["FLOW-02", "每条受影响的数据流从来源、校验、转换、读写追到最终消费，成功和失败后的状态都正确。"],
+      ["FLOW-03", "每个受影响的 API、命令或服务入口，其注册、鉴权、参数默认值、响应和错误语义与调用方一致。"],
+      ["FLOW-04", "以变更前行为为基线，已有接口、默认值、配置和数据没有意外的不兼容。"],
+      ["FLOW-05", "被删除、移动或替换的代码，其原有校验、错误路径和不变量都有新的归属。"],
+      ["FLOW-06", "删除或改名旧逻辑、配置、接口前，确认了没有调用方、脚本或用户依赖，且替代路径可用。"]
+     ]},
+    {"id": "COR", "title": "正确性、边界与错误处理", "when": "always",
+     "refs": ["code-quality.md#错误处理", "code-quality.md#边界条件", "code-quality.md#逻辑正确性", "code-quality.md#可观测性", "evidence-protocol.md#复现要求", "evidence-protocol.md#换角度找问题"],
+     "rules": [
+      ["COR-01", "条件、分支和状态转换正确，没有写反、遗漏或可达的非法状态。"],
+      ["COR-02", "空值、零值、空集合、越界、极端输入和重复提交都有明确且正确的行为。"],
+      ["COR-03", "失败点都有处理，错误保留诊断信息，没有吞错或用默认值掩盖问题。"],
+      ["COR-04", "超时、重试、部分失败、并发和中断后再运行时，最终状态正确。"],
+      ["COR-05", "代码默认成立的格式、顺序和范围假设，在真实输入下确实成立。"],
+      ["COR-06", "新增的后台任务、外部调用或降级路径失败时，能从日志、指标或返回值看出来。"],
+      ["COR-07", "代码能编译或解析，没有未定义引用，也没有不论输入如何都会出错的逻辑。"],
+      ["COR-08", "重复提交、重试和重复消息不会产生重复的副作用。"],
+      ["COR-09", "先检查再修改的操作，在并发下不会被打破，也不会丢失更新。"],
+      ["COR-10", "对外错误码与同类接口一致，提示清楚，且不泄露内部细节。"]
+     ]},
+    {"id": "SIMP", "title": "简化：KISS、YAGNI、DRY", "when": "always",
+     "refs": ["simplification-review.md#判断目标", "simplification-review.md#审查方法", "simplification-review.md#可用性与验证", "simplification-review.md#输出要求"],
+     "rules": [
+      ["SIMP-01", "KISS：主流程能顺着读下来，没有可以删掉的分支、状态、嵌套或转发层。"],
+      ["SIMP-02", "KISS：没有用复杂正则、位运算、嵌套条件表达式或冷门语法代替等价的直接写法。"],
+      ["SIMP-03", "KISS：没有重写仓库、标准库或已有依赖里现成的能力。"],
+      ["SIMP-04", "YAGNI：没有为需求里不存在的场景增加抽象、参数、配置、开关或依赖。"],
+      ["SIMP-05", "YAGNI：每个兜底、防御分支和宽泛捕获都对应一条可达的失败路径。"],
+      ["SIMP-06", "DRY 实现重复：没有把应一起变化的相同逻辑复制到多处。"],
+      ["SIMP-07", "DRY 语义重复：没有名称或写法不同、却表达同一业务规则的多份实现。"],
+      ["SIMP-08", "DRY 执行重复：一次请求或任务里，没有无必要地重复校验、查询、解析或远程调用。"],
+      ["SIMP-09", "修复落在共享规则的归属处，没有为单个调用方叠加特例。"],
+      ["SIMP-10", "没有能组合出矛盾状态的多个布尔值或散落条件。"]
+     ]},
+    {"id": "QUAL", "title": "职责、命名与项目约定", "when": "always",
+     "refs": ["simplification-review.md#扩展性推演", "code-quality.md#命名", "code-quality.md#函数规模与单一职责", "code-quality.md#未来维护风险", "code-quality.md#代码坏味道基线", "code-quality.md#项目约定"],
+     "rules": [
+      ["QUAL-01", "命名能说明职责、业务含义和单位，同一概念在代码、配置、日志和文案里用词一致。"],
+      ["QUAL-02", "函数和模块职责清楚，校验、错误处理和副作用由正确的层负责。"],
+      ["QUAL-03", "没有隐藏的副作用、执行顺序依赖或仅在本机成立的前提。"],
+      ["QUAL-04", "选一个有依据的后续变化推演：不需要在多处同步修改同一规则。"],
+      ["QUAL-05", "没有本次改动遗留的死代码、调试输出和无用参数，注释与代码一致。"]
+     ]},
+    {"id": "TEST", "title": "测试与验证", "when": "always", "any_evidence": true,
+     "refs": ["code-quality.md#测试覆盖"],
+     "rules": [
+      ["TEST-01", "关键主流程、失败路径和边界有与风险匹配的验证，修复有能复现原问题的回归场景。"],
+      ["TEST-02", "测试走真实入口；破坏行为时会失败，只重构内部时不会失败。"],
+      ["TEST-03", "删除或改写测试时，原有约束仍有覆盖；测试不依赖顺序、共享状态或外部环境。"],
+      ["TEST-04", "已实际运行受影响的检查，或写明不能运行的原因。"],
+      ["TEST-05", "使用 mock 或 fake 时，仍有验证覆盖真实协议、数据和最终状态。"]
+     ]},
+    {"id": "GO", "title": "Go：并发、健壮性与设计", "when": {"globs": ["*.go", "go.mod"]},
+     "refs": ["go-specialist.md#并发与竞态", "go-specialist.md#健壮性", "go-specialist.md#Go 代码设计"],
+     "rules": [
+      ["GO-01", "每个 goroutine 都有停止条件，channel 的关闭责任唯一，不会死锁或泄漏。"],
+      ["GO-02", "共享状态的读写都有同步保护，没有复制含锁的值。"],
+      ["GO-03", "context 贯穿调用链并被尊重，cancel 会被调用，没有存进结构体。"],
+      ["GO-04", "error 都被检查，需要匹配原因时用 %w 包装，没有用 panic 表示可预期失败。"],
+      ["GO-05", "文件、连接、响应 body 和事务在所有路径上释放，循环里没有累积 defer。"],
+      ["GO-06", "类型断言、nil map 或指针、重试和外部调用超时都处理正确。"],
+      ["GO-07", "事件收敛、租约写入、分段发布和共享快照这类设计，在并发更新下结果正确。"],
+      ["GO-08", "不会向已关闭的 channel 发送；下游提前返回时，发送方能退出。"],
+      ["GO-09", "goroutine 数量有上限，select 和循环没有忙等或丢事件。"],
+      ["GO-10", "defer 修改返回错误时使用命名返回值；recover 只处理预期的 panic。"]
+     ]},
+    {"id": "GOAPI", "title": "Go：API 形状与惯例", "when": {"globs": ["*.go", "go.mod"]},
+     "refs": ["go-specialist.md#Go 规范", "go-specialist.md#Go review 综合准则"],
+     "rules": [
+      ["GOAPI-01", "接口小且定义在消费方，没有只为 mock 而造的接口；receiver 选择一致且语义正确。"],
+      ["GOAPI-02", "跨边界保存或返回 slice、map 时，不会泄露可变内部状态；零值行为明确。"],
+      ["GOAPI-03", "sentinel error、错误类型和 errors.Is/As 形成清楚的对外契约。"],
+      ["GOAPI-04", "包名、导出名、doc comment、import 分组符合项目和 Go 惯例。"],
+      ["GOAPI-05", "结构体字段、JSON 和 DB tag 的变化兼容旧数据与旧客户端。"]
+     ]},
+    {"id": "JAVA", "title": "Java", "when": {"globs": ["*.java"]},
+     "refs": ["java.md#Null 与边界", "java.md#控制流与异常", "java.md#并发与线程安全", "java.md#数据访问与性能", "java.md#API 与兼容性"],
+     "rules": [
+      ["JAVA-01", "沿真实调用链确认没有 NPE、自动拆箱或越界问题。"],
+      ["JAVA-02", "异常没有被吞掉或丢失 cause，资源、锁和事务在所有路径释放。"],
+      ["JAVA-03", "多线程访问的状态有正确同步，线程池和异步任务会关闭并收集异常。"],
+      ["JAVA-04", "事务边界、懒加载和循环内查询正确，没有 N+1。"],
+      ["JAVA-05", "公开 API、序列化字段和框架注解按实际机制生效，且兼容旧数据。"],
+      ["JAVA-06", "equals、hashCode、比较器和可变 key 不会破坏集合行为。"],
+      ["JAVA-07", "条件优先级、switch 穿透和提前返回没有改变预期分支。"]
+     ]},
+    {"id": "PY", "title": "Python", "when": {"globs": ["*.py"]},
+     "refs": ["python.md#共享状态与对象生命周期", "python.md#边界与 Python 语义", "python.md#异常与资源", "python.md#Async 与并发", "python.md#安全", "python.md#性能与可靠性"],
+     "rules": [
+      ["PY-01", "没有可变默认参数、类属性、全局状态或闭包变量造成的意外共享。"],
+      ["PY-02", "None、空集合、缺失 key、迭代器重复消费等边界行为正确。"],
+      ["PY-03", "异常捕获不掩盖无关失败，不用 assert 校验外部输入，资源都会释放。"],
+      ["PY-04", "async 代码不阻塞事件循环，任务有人等待且能正确取消。"],
+      ["PY-05", "不可信输入没有进入 shell、eval、反序列化、SQL 拼接或越界路径。"],
+      ["PY-06", "导入时没有 I/O 副作用，重试有上限和超时。"],
+      ["PY-07", "没有用 is 比较值；浮点比较、负索引和切片边界符合业务要求。"]
+     ]},
+    {"id": "TS", "title": "TypeScript 与 JavaScript", "when": {"globs": ["*.ts", "*.tsx", "*.js", "*.jsx", "*.mjs", "*.cjs", "*.vue", "*.svelte"]},
+     "refs": ["code-quality.md#TypeScript/JavaScript 轻量专项"],
+     "rules": [
+      ["TS-01", "没有用 any、断言或类型擦除绕过检查，导出类型明确。"],
+      ["TS-02", "Promise 都有等待或错误处理，props、state 和 effect 依赖正确。"]
+     ]},
+    {"id": "UI", "title": "界面与文案", "when": {"globs": ["*.tsx", "*.jsx", "*.vue", "*.svelte", "*.css", "*.scss", "*.html"]},
+     "refs": ["code-quality.md#前端交互与文案轻量检查"],
+     "rules": [
+      ["UI-01", "成功、失败、空态、加载和过期状态都有可理解的表现。"],
+      ["UI-02", "文案使用产品已有术语，没有暴露内部状态；交互符合已有习惯。"],
+      ["UI-03", "按钮、确认和跳转不会增加误操作，外链和新窗口符合安全要求。"]
+     ]},
+    {"id": "CI", "title": "CI 与配置", "when": {"globs": ["*.yml", "*.yaml", "*.json", "*.toml", "*.ini", "*.tf", "Dockerfile*", "Makefile", "pom.xml", "*.gradle", "*.gradle.kts", "requirements*.txt"]},
+     "refs": ["ci-config.md#GitHub Actions 安全边界", "ci-config.md#GitHub Actions 正确性", "ci-config.md#可靠性与失败可见性", "ci-config.md#依赖 manifest", "ci-config.md#YAML/JSON 与通用配置"],
+     "rules": [
+      ["CI-01", "工作流没有让不可信代码或输入接触高权限、secret 或 shell 拼接。"],
+      ["CI-02", "job、input、secret 名称和条件真实有效，关键检查不会被跳过或虚假通过。"],
+      ["CI-03", "配置的层级、类型、默认值和单位与读取代码一致，没有提交明文密钥。"],
+      ["CI-04", "依赖位置和版本正确、可复现，锁文件与 manifest 同步。"],
+      ["CI-05", "配置改名、删除或改默认值时，旧环境有升级和回滚路径。"],
+      ["CI-06", "工作流权限最小，能接触 secret 的第三方 action 固定到提交。"],
+      ["CI-07", "缓存 key 不会跨分支、架构或信任边界污染，并发取消不会中断发布或部署。"],
+      ["CI-08", "重复 key、引号、布尔值和模板插值解析后的结果符合预期。"]
+     ]},
+    {"id": "DOC", "title": "文档一致性", "when": {"ask": "差异是否改变了行为、API、配置、命令、示例或文档？"},
+     "refs": ["documentation.md#行为变更文档同步", "documentation.md#漂移引用与示例值", "documentation.md#过期注释与示例", "documentation.md#公开接口文档缺失", "documentation.md#用户/运维文档缺失", "documentation.md#代码与文档不一致"],
+     "rules": [
+      ["DOC-01", "用符号名、错误码和行为关键词搜过文档目录，没有仍描述旧行为的内容。"],
+      ["DOC-02", "接口、配置和命令的字段、默认值、错误码与实现逐项一致。"],
+      ["DOC-03", "示例能运行，示例值是真实输出，注释没有过期。"],
+      ["DOC-04", "新增的配置、参数和环境变量写明用途、默认值与约束，部署、升级和回滚有说明。"],
+      ["DOC-05", "服务端、客户端、接口文档和示例中的字段、枚举与默认值一致。"]
+     ]},
+    {"id": "SEC", "title": "安全", "when": {"ask": "差异是否涉及外部输入、鉴权与权限、密钥、文件路径、命令执行、网络访问或反序列化？"},
+     "refs": ["security.md#注入", "security.md#鉴权与越权", "security.md#不安全反序列化与命令执行", "security.md#密钥与敏感数据泄露", "security.md#不安全默认值", "security.md#信任边界违反", "security.md#输入校验缺失", "security.md#补充类别", "security.md#方法", "security.md#默认不报告", "security.md#每条安全 finding 的要求"],
+     "rules": [
+      ["SEC-01", "外部输入没有拼进 SQL、shell、模板或文件路径。"],
+      ["SEC-02", "访问受保护资源前校验了权限和归属，没有水平或垂直越权。"],
+      ["SEC-03", "密钥和敏感数据没有进入代码、日志、响应或错误信息。"],
+      ["SEC-04", "TLS、加密、随机数、令牌和默认凭据没有不安全设置。"],
+      ["SEC-05", "跨信任边界的数据在边界处校验了类型、格式和范围。"],
+      ["SEC-06", "反序列化、动态执行、SSRF 和 XSS 没有可达的攻击路径。"],
+      ["SEC-07", "新增的权限判定有“应被拒绝”的测试。"],
+      ["SEC-08", "令牌和会话的校验、过期与失效完整，签名算法不能被替换。"]
+     ]},
+    {"id": "PERF", "title": "性能", "when": {"ask": "差异是否声称改善性能，或涉及循环内 I/O、批量数据、缓存、锁、热点路径？"},
+     "refs": ["performance.md#性能声明与测量校验", "performance.md#重复工作", "performance.md#复杂度退化", "performance.md#过度分配", "performance.md#I/O 与网络放大", "performance.md#缓存与批量机会", "performance.md#热点路径锁粒度"],
+     "rules": [
+      ["PERF-01", "性能结论有可比的前后测量，差异大于波动。"],
+      ["PERF-02", "没有 N+1、重复查询或可以合并的逐条 I/O。"],
+      ["PERF-03", "真实数据规模下，复杂度、内存分配和结果集大小可接受。"],
+      ["PERF-04", "缓存有失效策略，锁范围合理，临界区内没有不可控 I/O。"],
+      ["PERF-05", "缓存、队列和一次性加载的数据量有上限。"],
+      ["PERF-06", "性能测量覆盖全部工作，失败、提前返回或未完成的异步操作没有算成加速。"]
+     ]},
+    {"id": "ARCH", "title": "架构：分层与抽象", "when": {"ask": "用户是否要求架构评审，或差异是否改变了模块分层、公共接口、适配器或中间件、状态或任务生命周期、存储、跨服务调用、权限、错误体系、并发与资源管理？"},
+     "refs": ["architecture.md#判断原则", "architecture.md#分层与依赖方向", "architecture.md#抽象必要性与空概念", "architecture.md#模块深度与测试表面"],
+     "rules": [
+      ["ARCH-01", "分层清楚，没有反向、循环或跨层依赖。"],
+      ["ARCH-02", "每个新抽象都隔离了真实变化；删掉它，复杂度会扩散到多个调用方。"],
+      ["ARCH-03", "接口隐藏了足够的实现细节，测试能通过同一接口验证结果。"]
+     ]},
+    {"id": "ARCHRUN", "title": "架构：状态、错误与演进", "when": {"same_as": "ARCH"},
+     "refs": ["architecture.md#模块边界与职责", "architecture.md#核心链路清晰度", "architecture.md#错误体系与容错", "architecture.md#可扩展性与可维护性", "architecture.md#性能、安全与测试的架构性风险"],
+     "rules": [
+      ["ARCHRUN-01", "状态的创建、修改、释放和并发保护各有唯一负责人。"],
+      ["ARCHRUN-02", "会改状态的流程重复运行或中途中断后再运行，能收敛到同一结果。"],
+      ["ARCHRUN-03", "各层错误边界明确，重试不会放大副作用。"],
+      ["ARCHRUN-04", "接入同类新功能时，不需要修改多个不相干的模块。"],
+      ["ARCHRUN-05", "中断遗留的锁、临时文件和半写入记录，下次运行能可靠识别并处理。"],
+      ["ARCHRUN-06", "权限、租户和敏感操作的边界在统一入口强制，不靠各调用点自觉。"],
+      ["ARCHRUN-07", "新增的异步、队列、缓存或后台任务有取消、超时、去重和可观测手段。"]
+     ]},
+    {"id": "PAT", "title": "条件审查模式", "when": {"ask": "差异是否命中任一形状：复发缺陷、按输出文本分支或固定等待、删除与精简、恢复旧内容、覆盖用户文件、批量或递归删除、同一规则多处计算、测试只测 helper、未发布功能的迁移代码、引用新标识符、依赖或锁文件变化、缓存或代理等包装类型？"},
+     "refs": ["review-patterns.md#复发或难以观察的缺陷", "review-patterns.md#按输出文本分支与异步完成", "review-patterns.md#删除与精简", "review-patterns.md#恢复和对齐历史差异", "review-patterns.md#覆盖用户文件", "review-patterns.md#删除与递归匹配范围", "review-patterns.md#同一规则多处计算", "review-patterns.md#测试是否覆盖真实入口", "review-patterns.md#未发布功能的迁移代码", "review-patterns.md#新引用的标识符", "review-patterns.md#依赖与锁文件"],
+     "rules": [
+      ["PAT-01", "复发缺陷有不变量保护；不靠错误文本分支，也不靠固定等待判断完成。"],
+      ["PAT-02", "删除、精简、恢复或对齐旧内容前查过全仓引用和历史原因。"],
+      ["PAT-03", "覆盖文件时中途失败不损坏原件；批量或递归删除的范围精确且受保护。"],
+      ["PAT-04", "同一规则只有一个判定来源；没有为未发布功能写迁移代码。"],
+      ["PAT-05", "新引用的标识符、命令和配置 key 真实存在，依赖与锁文件一致。"],
+      ["PAT-06", "缓存、代理或适配类型的每个方法都转发到被包装的实例，没有漏转发或递归。"],
+      ["PAT-07", "改动版本固定前查明了固定原因；安全升级确实进入发布产物。"]
+     ]}
+  ],
+  "guides": {
+    "GO": ["go-specialist.md#判断原则"],
+    "JAVA": ["java.md#判断原则"],
+    "PY": ["python.md#判断原则"],
+    "CI": ["ci-config.md#判断原则"],
+    "DOC": ["documentation.md#判断原则"],
+    "SEC": ["security.md#判断原则"],
+    "PERF": ["performance.md#判断原则"],
+    "QUAL": ["code-quality.md#判断原则"],
+    "ARCHRUN": ["architecture.md#输出要求"]
+  },
+  "unlisted": {
+    "simplification-review.md#常见可行改法": "改法示例，写建议时按需查阅",
+    "code-quality.md#简化审查": "只指向 simplification-review.md",
+    "architecture.md#全仓库架构审查（仅用户明确要求时）": "只在用户要求全仓库审查时读取"
+  }
+}
