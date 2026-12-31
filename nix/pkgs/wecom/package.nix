@@ -193,6 +193,13 @@ stdenv.mkDerivation (finalAttrs: {
         (b"\0Category\0ApplicationStatus\0", b"\0IconName\0wecom".ljust(28, b"\0")),
         (b"\0AttentionIconName\0", b"\0AttentionCategory\0"),
         (b"\0_NET_WM_STATE_DEMANDS_ATTENTION\0", b"\0_WECOM_IGNORE_DEMANDS_ATTENTION\0"),
+        # submit_window_config: raising relative to a buried Wine sibling leaves the
+        # active window behind Wayland apps. For Above, use CWStackMode alone.
+        # Clear both pending fields via eax=0 to fit "cmp stack_mode,1; jb sbb".
+        (
+            bytes.fromhex("48 c7 83 18 03 00 00 00 00 00 00 c7 83 10 03 00 00 00 00 00 00 48 83 7d 18 01 19 c0"),
+            bytes.fromhex("31 c0 48 89 83 18 03 00 00 89 83 10 03 00 00 83 7d 20 01 72 05 48 83 7d 18 01 19 c0"),
+        ),
     ]:
         if data.count(old) != 1 or len(old) != len(new):
             sys.exit(f"winex11.so changed: {old!r}")
