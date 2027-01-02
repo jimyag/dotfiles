@@ -1,6 +1,6 @@
 {
   "self": {
-    "rules": ["REQ-02", "REQ-03", "FLOW-01", "FLOW-04", "FLOW-05", "COR-01", "COR-02", "COR-03", "COR-04", "COR-07", "SIMP-01", "SIMP-04", "SIMP-06", "SIMP-07", "TEST-01", "TEST-04"],
+    "rules": ["REQ-02", "REQ-03", "FLOW-01", "FLOW-04", "FLOW-05", "COR-01", "COR-02", "COR-03", "COR-04", "COR-07", "SIMP-01", "SIMP-04", "SIMP-06", "SIMP-07", "TEST-01", "TEST-04", "TEST-06", "TEST-07"],
     "groups": ["GO", "JAVA", "PY", "TS", "UI", "CI"]
   },
   "groups": [
@@ -63,13 +63,15 @@
       ["QUAL-05", "没有本次改动遗留的死代码、调试输出和无用参数，注释与代码一致。"]
      ]},
     {"id": "TEST", "title": "测试与验证", "when": "always", "any_evidence": true,
-     "refs": ["code-quality.md#测试覆盖"],
+     "refs": ["code-quality.md#测试覆盖", "testing.md#新增测试前", "testing.md#测试写法", "testing.md#配置与不该断言的内容", "testing.md#防止假通过", "testing.md#清理已有测试"],
      "rules": [
       ["TEST-01", "关键主流程、失败路径和边界有与风险匹配的验证，修复有能复现原问题的回归场景。"],
       ["TEST-02", "测试走真实入口；破坏行为时会失败，只重构内部时不会失败。"],
       ["TEST-03", "删除或改写测试时，原有约束仍有覆盖；测试不依赖顺序、共享状态或外部环境。"],
       ["TEST-04", "已实际运行受影响的检查，或写明不能运行的原因。"],
-      ["TEST-05", "使用 mock 或 fake 时，仍有验证覆盖真实协议、数据和最终状态。"]
+      ["TEST-05", "使用 mock 或 fake 时，仍有验证覆盖真实协议、数据和最终状态。"],
+      ["TEST-06", "新增或修改的测试能说明会抓住哪个真实缺陷，不与已有测试重复，不写死可随时调整的配置值、文案和样式。"],
+      ["TEST-07", "测试没有假通过：预期异常未抛出、断言未执行、查询恒为空或 mock 了被测实现时都会失败。"]
      ]},
     {"id": "GO", "title": "Go：并发、健壮性与设计", "when": {"globs": ["*.go", "go.mod"]},
      "refs": ["go-specialist.md#并发与竞态", "go-specialist.md#健壮性", "go-specialist.md#Go 代码设计"],
