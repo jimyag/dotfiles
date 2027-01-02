@@ -71,7 +71,7 @@ in
     imagemagick
     libjxl
     pandoc
-    poppler
+    poppler-utils
     resvg
     hugo
     yt-dlp
@@ -85,6 +85,8 @@ in
     libiconv
     binutils
     create-dmg
+    jadx
+    scrcpy
     gcc
     guile
     protobuf
