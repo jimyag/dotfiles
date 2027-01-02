@@ -30,7 +30,7 @@
 
 - `pkgs/vscode/herdr-worktree/` 是 Herdr 的 VS Code 按钮所用扩展的源码，随 `vscode-workstation` 安装。Mac 端由调用仓库打包同一份源码。
 
-用户文件和模块按功能放在 `nix/home/`。仓库根目录的 `home/` 提供应用原始配置。不要把私钥、密码或其他秘密放入 Nix 输入。
+用户文件和模块按应用放在 `nix/home/`。其中 Herdr、Neovim、VS Code、Ghostty、Kitty、Hammerspoon、Gemini、`comet.json` 和 `git/config` 是原始配置，`default.nix` 不会部署它们，由调用仓库选取。不要把私钥、密码或其他秘密放入 Nix 输入。
 
 dae 使用 daeuniverse 发布的 Linux x86_64 稳定版，版本和哈希固定在 `pkgs/dae/package.nix`。network 角色只安装命令。由具体主机选择服务方式并在 Store 外提供代理配置。
 

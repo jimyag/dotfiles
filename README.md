@@ -27,7 +27,7 @@ npx skills add jimyag/dotfiles --skill systematic-debugging
 ## 目录
 
 - [nix/](nix/README.md) 中的模块、软件包、角色和用户环境构建入口。
-- [home/](home/) 下的 Git、Herdr、VS Code、Neovim 和终端配置源，供调用仓库按需选取。
+- [nix/home/](nix/home/) 下的用户环境模块，以及 Git、Herdr、VS Code、Neovim 和终端的原始配置，后者供调用仓库按需选取。
 - [skills/](skills/) 下的独立技能和参考资料。
 - [维护说明](docs/maintenance.md) 包含仓库检查和回滚方法。
 

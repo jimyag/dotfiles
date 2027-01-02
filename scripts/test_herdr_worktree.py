@@ -7,7 +7,7 @@ import sys
 import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "home/herdr/mods/worktree-side"))
+sys.path.insert(0, os.path.join(ROOT, "nix/home/herdr/mods/worktree-side"))
 import resolve as r  # noqa: E402
 
 
