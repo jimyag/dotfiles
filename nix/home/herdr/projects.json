@@ -14,10 +14,13 @@
           "id": "brand",
           "type": "block",
           "content": {
-            "mod": "workspace-chrome"
+            "mod": "worktree-side",
+            "props": {
+              "part": "top"
+            }
           },
           "size": {
-            "px": 46
+            "px": 44
           },
           "window_drag": true
         },
@@ -32,13 +35,13 @@
           "id": "sidebar-footer",
           "type": "block",
           "content": {
-            "mod": "workspace-chrome",
+            "mod": "worktree-side",
             "props": {
-              "footer": true
+              "part": "footer"
             }
           },
           "size": {
-            "px": 69
+            "px": 40
           }
         }
       ],
@@ -60,11 +63,12 @@
           "content": {
             "mod": "numbered-tabs",
             "props": {
-              "vscode": true
+              "vscode": true,
+              "divider": false
             }
           },
           "size": {
-            "px": 42
+            "px": 44
           },
           "window_drag": true
         },
@@ -75,6 +79,7 @@
             {
               "id": "main",
               "type": "block",
+              "background": "chrome",
               "content": {
                 "tab": "active",
                 "pane": {
@@ -83,7 +88,7 @@
                       "mod": "worktree-pane"
                     },
                     "reveal": "always",
-                    "height": 30,
+                    "height": 34,
                     "position": "top"
                   },
                   "background": "background",
@@ -95,24 +100,33 @@
                     "width": 1,
                     "color": "accent"
                   },
-                  "radius": 10,
+                  "focus_lone": false,
+                  "corners": {
+                    "radii": [
+                      10,
+                      10,
+                      10,
+                      10
+                    ],
+                    "outside": "chrome"
+                  },
                   "gap": 8,
                   "lone": true
                 }
               }
             }
           ],
-          "padding": 8,
-          "gap": 8
+          "padding": [
+            0,
+            8
+          ]
         },
         {
-          "id": "status",
-          "type": "block",
-          "content": {
-            "mod": "workspace-status"
-          },
+          "id": "work-bottom",
+          "type": "row",
+          "children": [],
           "size": {
-            "px": 28
+            "px": 8
           }
         },
         {
@@ -132,18 +146,15 @@
       "resizable": false
     }
   ],
-  "background": "canvas",
+  "background": "chrome",
+  "ui_font": "Geist",
   "terminal_padding": [
     14,
     12
   ],
-  "divider": {
-    "width": 1,
-    "color": "border"
-  },
   "titlebar": "none",
   "traffic_lights": [
-    12,
+    14,
     16
   ]
 }

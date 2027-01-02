@@ -1,28 +1,13 @@
 // A pane's header, for layouts that frame their panes:
 //   { "tab": "active", "pane": { "header": { "content": { "mod": "pane" } } } }
 // Shows the program's icon (the app's program table), the agent's name or
-// the terminal's title, the folder, and the agent's status; buttons split, zoom and close
-// this pane. Props from the app: { pane, terminal }. Click: focus the pane.
+// the terminal's title, the folder and its branch, and the agent's status; buttons split,
+// zoom and close this pane. Props from the app: { pane, terminal }. Click: focus the pane.
+// It sits on the terminal's own background with no line between: one sheet.
 
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { panes, props, run, theme, home, layout, shared } from "herdr";
-
-// Match the first visible tab frame, including the active child of a stack.
-function paneFrame(node) {
-  if (!node || node.hidden) return null;
-  if (node.content?.tab && node.content.pane) return node.content.pane;
-  let children = node.children ?? [];
-  if (node.type === "stack") {
-    const visible = children.filter(child => !child.hidden);
-    children = [visible.find(child => child.id === node.active) ?? visible[0]];
-  }
-  for (const child of children) {
-    const frame = paneFrame(child);
-    if (frame) return frame;
-  }
-  return null;
-}
+import { panes, props, run, theme, home, shared } from "herdr";
 
 function icon(p, size, color) {
   if (!p?.icon) return null;
@@ -65,28 +50,27 @@ export default class Pane extends View {
     const st = p.status;
     const pane = p.pane;
     const known = shared("worktrees")?.[p.terminal], at = known?.linked ? known : null;
-    const bottom = paneFrame(layout())?.header?.position === "bottom";
+    const branch = at ? null : p.branch;
+    const git = (text) => h_flex().gap(4).items_center().child(svg("mods/workspace-chrome/git-branch.svg").size(12).flex_none()).child(div().max_w(260).truncate().child(text));
     return h_flex()
       .id(`pane-head-${pane}`)
       .size_full()
-      .px(10)
+      .px(14)
       .gap(8)
       .items_center()
       .bg(t.background)
-      .when(bottom, el => el.border_t(1))
-      .when(!bottom, el => el.border_b(1))
-      .border_color(t.border)
       .text_size(12)
       .on_hover((hovered, cx) => { this.hovered = hovered; cx.notify(); })
       .on_click(() => run("pane.focus", { pane }))
       .when(Boolean(pic), (el) => el.child(pic))
       .child(div().flex_none().truncate().max_w(260).font_medium().text_color(t.foreground).child(name))
-      .when(Boolean(at), (el) => el.child(h_flex().flex_none().gap(4).items_center().text_color(t.ansi5)
-        .child(svg("mods/workspace-chrome/git-branch.svg").size(12)).child(at?.path.split("/").pop())))
-      .child(div().flex_1().truncate().text_color(t.dim).child(at ? `从 ${folder(p.cwd)} 启动` : folder(p.cwd)))
+      .when(Boolean(at), (el) => el.child(git(at?.path.split("/").pop()).flex_none().text_color(t.ansi5)))
+      .child(div().flex_initial().min_w(0).truncate().text_color(t.dim).child(at ? `从 ${folder(p.cwd)} 启动` : folder(p.cwd)))
+      .when(Boolean(branch), (el) => el.child(git(branch).flex_none().text_color(t.dim)))
+      .child(div().flex_1())
       .when(st === "working", el => el.child(svg("mods/workspace-chrome/spinner.svg").size(12).flex_none().text_color(t.working).spin(900)))
-      .when(st === "blocked", el => el.child(div().flex_none().px(6).h(18).flex().items_center().rounded(5).bg(t.blocked + "26").text_size(10.5).font_semibold().text_color(t.blocked).child("Needs you")))
-      .when(st === "done", el => el.child(div().size(7).flex_none().rounded(4).bg(t.done)))
+      .when(st === "blocked", el => el.child(h_flex().size(14).flex_none().rounded(7).items_center().justify_center().bg(t.blocked).text_size(10.5).font_bold().text_color(t.background).child("!")))
+      .when(st === "done", el => el.child(svg("mods/workspace-chrome/circle-check.svg").size(14).flex_none().text_color(t.done)))
       .when(this.hovered, el => el
         .child(this.button(t, `ph-r-${pane}`, "split-right", "pane.split", { direction: "right", pane }))
         .child(this.button(t, `ph-d-${pane}`, "split-down", "pane.split", { direction: "down", pane }))

@@ -50,13 +50,15 @@ function title(tab, agent) {
   const live = clean(agent?.title);
   const path = /^[~/]|^[A-Za-z]:\\/.test((agent?.title ?? "").replace(/^[^\p{L}\p{N}~/]+/u, ""));
   const telling = live && live !== agent?.address && live !== program?.name && !path && !live.includes("@") && live.toLowerCase() !== program?.key;
-  return (tab.name === program?.name || !tab.named) && telling ? live : tab.name;
+  if ((tab.name === program?.name || !tab.named) && telling) return live;
+  // An unnamed tab's name is only its number.
+  return !tab.named && /^\d+$/.test(tab.name) ? `终端 ${tab.name}` : tab.name;
 }
 
 export default class Picker extends View {
   init(_props, cx) {
     this.filter = "";
-    this.input = InputState.new({ placeholder: "Go to a tab, space or agent…" });
+    this.input = InputState.new({ placeholder: "搜索会话和项目" });
     this.input.on("change", (_e, cx) => {
       this.filter = this.input.value();
       this.at = this.filter ? Math.max(0, this.rows().filter(r => r.kind !== "head").findIndex(r => r.kind === "ctx")) : 0;
@@ -136,9 +138,12 @@ export default class Picker extends View {
     else if (r.kind === "space") run("space.new", { machine: r.machine ?? "" });
   }
 
+  // The sidebar's marks: resting tabs get only the space.
   glyph(t, st) {
-    if (st === "working") return svg("mods/workspace-chrome/spinner.svg").size(12).flex_none().text_color(t.working).spin(900);
-    return div().w(12).flex_none().text_color(t[st] ?? t.dim).child(st === "idle" ? "○" : st ? "●" : "·");
+    const mark = h_flex().w(20).flex_none().justify_center();
+    if (st === "working") return mark.child(svg("mods/workspace-chrome/spinner.svg").size(12).flex_none().text_color(t.working).spin(900));
+    if (st === "done") return mark.child(svg("mods/workspace-chrome/circle-check.svg").size(14).flex_none().text_color(t.done));
+    return st === "blocked" ? mark.child(h_flex().size(14).rounded(7).items_center().justify_center().bg(t.blocked).text_size(10.5).font_bold().text_color(t.chrome).child("!")) : mark;
   }
 
   render() {
@@ -152,7 +157,7 @@ export default class Picker extends View {
     // One continuous strip: each row (and the group title before it) at a fixed
     // y. Scrolling moves the strip only as far as it takes to keep the selected
     // row in view, so the arrows can't run the selection off the list.
-    const H = { head: 29, earlier: 35, new: 36, ctx: 32, space: 32 };
+    const H = { head: 36, earlier: 40, new: 36, ctx: 32, space: 32 };
     const tops = [];
     let y = 0;
     rows.forEach((r) => { tops.push(y); y += H[r.kind] ?? 32; });
@@ -174,63 +179,64 @@ export default class Picker extends View {
 
     const row = (r) => {
       if (r.kind === "head") {
+        const tint = spaceColor(t, r.w);
         return h_flex()
+          .h(H.head)
           .px(10)
-          .pt(10)
-          .pb(3)
+          .pt(8)
           .gap(8)
           .items_center()
-          .text_size(11)
+          .text_size(12)
           .font_semibold()
-          .text_color(t.dim)
-          .child(h_flex().size(18).rounded(5).bg(spaceColor(t, r.w)).items_center().justify_center().text_size(10.5).font_bold().text_color("#ffffff").child(spaceAvatar(r.w.name)))
+          .text_color(t.muted)
+          .child(h_flex().size(20).flex_none().rounded(6).bg(r.w.active ? tint : tint + "30").items_center().justify_center().text_size(11).text_color(r.w.active ? "#ffffff" : t.foreground).child(spaceAvatar(r.w.name)))
           .child(r.w.name);
       }
       if (r.kind === "earlier") {
         return h_flex()
           .id("pk-earlier")
-          .mt(6)
+          .mt(8)
+          .h(32)
           .px(10)
-          .py(6)
-          .border_t(1)
-          .border_color(t.border)
+          .gap(8)
+          .items_center()
+          .rounded(8)
           .text_size(12)
           .text_color(t.dim)
           .cursor_pointer()
           .when(r === sel, (el) => el.bg(t.hover).text_color(t.foreground))
           .hover((s) => s.bg(t.hover).text_color(t.foreground))
           .on_click((_e, cx) => this.go(r, cx))
-          .child(`earlier: ${r.count} quiet space${r.count > 1 ? "s" : ""} ${this.showEarlier ? "▴" : "▾"}`);
+          .child(h_flex().w(20).flex_none().justify_center().child(svg(`mods/workspace-chrome/chevron-${this.showEarlier ? "down" : "right"}.svg`).size(12)))
+          .child(`${r.count} 个没有会话的项目`);
       }
       const on = r === sel;
       if (r.kind === "new" || r.kind === "space") {
-        const label = r.kind === "new" ? "new tab" : r.machine ? `new space on ${r.machine}` : "new space";
+        const label = r.kind === "new" ? "新标签页" : r.machine ? `在 ${r.machine} 上新建项目` : "新建项目";
         return h_flex()
           .id(r.kind === "new" ? "pk-new" : `pk-space-${r.machine ?? "here"}`)
-          .mx(4)
           .when(r.kind === "new", (el) => el.mt(4))
           .px(10)
           .h(32)
           .items_center()
-          .rounded(7)
+          .rounded(8)
           .gap(8)
           .text_color(t.muted)
           .cursor_pointer()
           .when(on, (el) => el.bg(t.hover))
           .hover((s) => s.bg(t.hover))
           .on_click(() => this.go(r))
-          .child(div().w(12).child("+"))
+          .child(h_flex().w(20).flex_none().justify_center().child(svg("mods/workspace-chrome/plus.svg").size(13)))
           .child(label);
       }
       const who = r.mine.map((a) => a.program?.name ?? "agent").join(" · ");
       const here = r.w.active && r.ctx.active;
       return h_flex()
         .id(`pk-${r.ctx.id}`)
-        .mx(4)
         .px(10)
-.h(32)
-        .rounded(7)
-        .gap(10)
+        .h(32)
+        .rounded(8)
+        .gap(8)
         .items_center()
         .cursor_pointer()
         .when(on, (el) => el.bg(t.hover))
@@ -238,8 +244,6 @@ export default class Picker extends View {
         .on_click(() => this.go(r))
         .child(this.glyph(t, r.ctx.status))
         .child(div().flex_1().truncate().text_color(t.foreground).when(here, (d) => d.font_semibold()).child(r.title))
-        .when(r.ctx.status === "blocked", (el) => el.child(div().text_size(11).text_color(t.blocked).child("needs you")))
-        .when(r.ctx.status === "done", (el) => el.child(div().text_size(11).text_color(t.done).child("finished")))
         .child(div().text_size(11).text_color(t.dim).child(who + (r.team ? `  +${r.team}` : "")));
     };
 
@@ -248,8 +252,8 @@ export default class Picker extends View {
       .track_focus(this.handle)
       .w_full()
       .min_h(0)
-      .p(18)
-      .gap(10)
+      .p(8)
+      .gap(6)
       .bg(t.popover)
       .text_size(13)
       .on_key_down((e, cx) => {
@@ -266,12 +270,13 @@ export default class Picker extends View {
         cx.stop_propagation();
         cx.notify();
       })
-      .child(h_flex().items_center().child(div().flex_1().text_size(15).font_semibold().text_color(t.foreground).child("Go to…")).child(div().id("picker-esc").px(6).py(2).rounded(5).text_size(11).text_color(t.dim).cursor_pointer().hover((s) => s.bg(t.hover).text_color(t.foreground)).on_click(() => this.close()).child("Esc")))
       .child(
-        h_flex().h(36).flex_none().px(10).gap(8).items_center().rounded(9).border_1().border_color(t.accent).bg(t.background)
-          .child(svg("mods/workspace-chrome/search.svg").size(15).text_color(t.dim))
-          .child(Input.new(this.input).flex_1().h_full().text_size(12.8).text_color(t.foreground)),
+        h_flex().h(40).flex_none().px(10).gap(8).items_center()
+          .child(h_flex().w(20).flex_none().justify_center().child(svg("mods/workspace-chrome/search.svg").size(15).text_color(t.dim)))
+          .child(Input.new(this.input).flex_1().h_full().text_size(14).text_color(t.foreground))
+          .child(div().id("picker-esc").px(6).py(2).rounded(5).text_size(11).text_color(t.dim).cursor_pointer().hover((s) => s.bg(t.hover).text_color(t.foreground)).on_click(() => this.close()).child("Esc")),
       )
+      .child(div().h(1).flex_none().bg(t.border))
       .child(
         v_flex()
           .id("pk-list")
