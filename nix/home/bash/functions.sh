@@ -41,21 +41,6 @@ function git_clean_branch(){
   git branch -d -- "${branches[@]}"
 }
 
-function za(){
-  # Avoid using "z": zoxide commonly owns it.
-  local name="${1:-${PWD##*/}}"
-  if [[ -z $name ]]; then
-    name="root"
-  fi
-
-  if ! command -v zellij >/dev/null 2>&1; then
-    echo "zellij is not installed"
-    return 1
-  fi
-
-  zellij attach --create "$name"
-}
-
 function bak(){
   if [[ -z $1 ]]; then
     echo "Usage: bak <file_name>"

@@ -22,7 +22,6 @@ in
     tldr
     tmux
     vim
-    zellij
     btop
     nushell
     act

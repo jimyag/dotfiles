@@ -45,7 +45,7 @@ HOME="$tmpdir/home" bash --noprofile --norc -c '
     source "$1/nix/home/bash/alias.sh"
     source "$1/nix/home/bash/functions.sh"
     alias gotest >/dev/null
-    [[ $(type -t .) == builtin && $(type -t za) == function ]]
+    [[ $(type -t .) == builtin && $(type -t bak) == function ]]
     export TMPDIR="$2"
     yazi() { printf "%s\n" "$TMPDIR/target with spaces" > "${1#--cwd-file=}"; }
     y
