@@ -2,6 +2,12 @@
 [[ $- == *i* ]] || return
 [[ ! -r /etc/bashrc ]] || source /etc/bashrc
 
+# Bash keeps only 500 entries by default, and the last shell to exit overwrites the file.
+shopt -s histappend
+HISTSIZE=50000
+HISTFILESIZE=50000
+HISTCONTROL=ignorespace
+
 alias g='git'
 alias gst='git status'
 alias ga='git add'
