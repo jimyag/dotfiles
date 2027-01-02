@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key><string>local.jimyag.WeComReader</string>
+    <key>CFBundleExecutable</key><string>WeComReader</string>
+    <key>CFBundleName</key><string>WeComReader</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>LSUIElement</key><true/>
+</dict>
+</plist>

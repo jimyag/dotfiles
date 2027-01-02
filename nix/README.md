@@ -13,6 +13,8 @@
 
 ## 平台边界
 
+`qshell`、`mihomo` 和 `wecom-reader` 只支持 macOS，不在 Overlay 中，由调用方用 `callPackage` 引入。前两个下载 Apple Silicon 发布包。`wecom-reader` 从源码构建 WeComReader.app，只读输出企业微信明文会话快照 `conv_snapshot`，包含会话内容，首次使用需要 macOS 授权。`ipip-ipdb` 是 Python 模块，用 `python3.pkgs.callPackage` 引入。
+
 `pkgs/<软件名>/package.nix` 按软件组织。Helm 4 和 virtctl 在同一个表达式里选择 Linux x86_64 或 Darwin arm64 下载和校验值。系统模块分别使用 NixOS 和 nix-darwin 的选项。微信输入法统一称为 wetype，Linux 的 `lib.mkWeTypeModule` 使用原有 WeTypeX，macOS 可选 `darwinModules.wetype` 使用同名 Cask。已手动安装的设备不要直接重复接管。
 
 `darwinModules.homebrew` 直接声明 Cask 和 VS Code 扩展，关闭自动清理和升级。Fira Code 和 Symbols 字体由 desktop 组合提供。
@@ -86,7 +88,7 @@ inputs.wetypex.url = "github:QuantYork/fcitx5-wetypex";
 inputs.wetypex.inputs.nixpkgs.follows = "nixpkgs";
 ```
 
-在 outputs 中取得 nixpkgs、extensions、magpie 和 wetypex 后，将下面的模块加入 nixosSystem 的 modules。示例假设本目录位于配置旁的 nix/，且 nixpkgs 已提供需要的 go_1_27。需要单独固定工具链时，把 goPkgs 指向相应的 Nixpkgs 输入。
+在 outputs 中取得 nixpkgs、extensions、magpie 和 wetypex 后，将下面的模块加入 nixosSystem 的 modules。示例假设本目录位于配置旁的 nix/，且 nixpkgs 已提供需要的 go_1_27。
 
 ```nix
 let
@@ -95,7 +97,6 @@ in {
   nixpkgs.overlays = [
     (import ./nix/overlay.nix {
       inherit magpie wetypex extensions;
-      goPkgs = nixpkgs;
     })
   ];
   imports = [ roles.base roles.terminal roles.developer roles.operations ];

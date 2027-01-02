@@ -2,7 +2,6 @@
   magpie,
   wetypex,
   extensions,
-  goPkgs,
 }:
 final: prev:
 let
@@ -20,8 +19,9 @@ in
     ;
   codex = final.callPackage ./pkgs/codex/package.nix { };
   dae = final.callPackage ./pkgs/dae/package.nix { };
+  doona = final.callPackage ./pkgs/doona/package.nix { };
   claude-code = import ./pkgs/claude-code/package.nix { inherit (prev) claude-code; };
-  go-toolchain = goPkgs.legacyPackages.${final.stdenv.hostPlatform.system}.go_1_27;
+  go-toolchain = final.go_1_27;
   helm4 = final.callPackage ./pkgs/helm/package.nix { };
   virtctl = final.callPackage ./pkgs/virtctl/package.nix { };
   herdr = final.callPackage ./pkgs/herdr/package.nix { };
@@ -44,6 +44,7 @@ in
       };
     }
   );
+  uu-remote = final.callPackage ./pkgs/uu-remote/package.nix { };
   wecom-community = final.callPackage ./pkgs/wecom/package.nix { };
   fcitx5-wetypex = final.callPackage ./pkgs/wetype/package.nix {
     upstream = (wetypex.overlays.default final prev).fcitx5-wetypex;

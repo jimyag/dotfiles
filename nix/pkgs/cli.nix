@@ -69,45 +69,11 @@ let
           "https://github.com/jimyag/ripples/releases/download/v0.3.4/ripples_darwin_arm64"
           "21bc83356b1e81aed696ccee1c0d99d942cb025704d52df5ccb3749772a8d7e3"
           null;
-      grok =
-        binary "grok" "1.0.62" "https://x.ai/cli/grok-1.0.62-macos-aarch64"
-          "ec434e831afdcfce87780f2815fd732b1df8a4a8de96a491716ad75d13605a4e"
-          null;
       herdr =
         binary "herdr" "0.9.5"
           "https://github.com/herdrdev/herdr/releases/download/v0.9.5/herdr-macos-aarch64"
           "fb77c2232a05a8035421382c894392f4174e4e38a18e48af3dd0290157c3a7e2"
           null;
-      askshell =
-        binary "askshell" "0.0.1"
-          "https://github.com/jimyag/askshell/releases/download/v0.0.1/askshell_darwin_arm64"
-          "3dd6102a5c63cea900ee160b550826f30b91635f34d45b09e61a45e8d2f9e44c"
-          null;
-      codewhale =
-        binary "codewhale" "0.10.1"
-          "https://github.com/codewhale-hq/Codewhale/releases/download/v0.10.1/codewhale-macos-arm64"
-          "e50fdb7dfbb39d7c01eb63175da01bc40f16fb958e01cbcbef03220460302654"
-          null;
-      mcporter =
-        binary "mcporter" "0.15.0"
-          "https://github.com/openclaw/mcporter/releases/download/v0.15.0/mcporter_0.15.0_darwin_arm64.tar.gz"
-          "5627dd960d4c057225e99bbadbf324bf5778ff53c8b2e28c2557a6eca9cbd9f4"
-          "mcporter";
-      is =
-        binary "is" "0.0.4"
-          "https://github.com/microsoft/inshellisense/releases/download/0.0.4/microsoft-inshellisense-darwin-arm64-0.0.4.tgz"
-          "91e13ed5f8e3a247833dcf3bff5a6180b357e75f9e828626b7bd600735f8c6a2"
-          "package/inshellisense-darwin-arm64";
-      splitrail =
-        binary "splitrail" "3.13.0"
-          "https://github.com/Piebald-AI/splitrail/releases/download/v3.13.0/splitrail-v3.13.0-aarch64-apple-darwin.tar.gz"
-          "90615e14e6a83101e73edc5efe613ad989a9533a9586fdeccefd68a332a3023e"
-          "splitrail-v3.13.0-aarch64-apple-darwin/splitrail";
-      copilot =
-        binary "copilot" "1.0.100"
-          "https://github.com/github/copilot-cli/releases/download/v1.0.100/copilot-darwin-arm64.tar.gz"
-          "4af0815e798158641bdd8e76e622fee0975e24ef91c5f0daf9ada4d9e0eac5a0"
-          "copilot";
       frpc =
         binary "frpc" "0.69.1"
           "https://github.com/fatedier/frp/releases/download/v0.69.1/frp_0.69.1_darwin_arm64.tar.gz"
